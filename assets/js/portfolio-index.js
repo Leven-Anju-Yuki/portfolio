@@ -6,13 +6,47 @@
 // Projets phares, Outils utiles ou Défis & expérimentations.
 // =====================================================================
 
+function mentionsOiseTourisme(...values) {
+    return values.some(value => /\boise[\s_–—-]+tourisme\b/i.test(String(value || "").replaceAll("&nbsp;", " ")));
+}
+
+async function isOiseTourismeProject(project, repo) {
+    if (mentionsOiseTourisme(project.id, project.repository, project.title, project.description,
+        project.readmeMarkdown, ...(project.topics || []), repo?.description, ...(repo?.topics || []))) return true;
+
+    if (!project.localPage) return false;
+    try {
+        const url = new URL(project.localPage, PORTFOLIO_ROOT_URL);
+        if (url.origin !== location.origin) return false;
+        const response = await fetch(url);
+        if (!response.ok) return false;
+        const page = new DOMParser().parseFromString(await response.text(), "text/html");
+        page.querySelectorAll("script, style, nav, footer").forEach(element => element.remove());
+        return mentionsOiseTourisme(page.title, page.body.textContent);
+    } catch {
+        return false;
+    }
+}
+
+async function loadLocalPageDates() {
+    try {
+        const response = await fetch(new URL("data/pages-locales.json", PORTFOLIO_ROOT_URL), { cache: "no-cache" });
+        if (!response.ok) return new Map();
+        const { pages } = await response.json();
+        return new Map(pages.map(page => [page.path, page]));
+    } catch {
+        return new Map();
+    }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
     const section = document.querySelector("section.row.justify-content-center");
     if (!section) return;
     section.id = "projects-grid";
+    const oiseTourismeOnly = section.dataset.projectCollection === "oise-tourisme";
 
     try {
-        const published = await loadPublishedConfig();
+        const [published, localPageDates] = await Promise.all([loadPublishedConfig(), loadLocalPageDates()]);
         const draft = loadDraftConfig();
         const config = consolidateMergedProjects(draft || published);
         const token = sessionStorage.getItem(PORTFOLIO_TOKEN_KEY) || "";
@@ -24,8 +58,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         const repoMap = new Map(repos.map(repo => [repo.name.toLowerCase(), repo]));
         const groups = { featured: [], useful: [], experiments: [] };
 
-        for (const project of (config.projects || [])) {
-            if (project.visible === false) continue;
+        let projects = (config.projects || []).filter(project => project.visible !== false);
+        if (oiseTourismeOnly) {
+            const matches = await Promise.all(projects.map(project =>
+                isOiseTourismeProject(project, repoMap.get((project.repository || "").toLowerCase()))
+            ));
+            projects = projects.filter((project, index) => matches[index] && project.id !== section.dataset.featuredProject);
+        }
+
+        for (const project of projects) {
 
             const repo = repoMap.get((project.repository || "").toLowerCase()) || {
                 name: project.repository || project.title,
@@ -50,7 +91,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 : "";
 
             const cardBadges = [];
-            const projectDates = renderProjectDates(project, repo);
+            const projectDates = renderProjectDates(project, repo, false, localPageDates.get(project.localPage));
 
             if (portfolioSection === "featured") {
                 cardBadges.push('<span class="featured-project-badge">⭐ Projet phare</span>');
@@ -88,6 +129,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
 
         const order = ["featured", "useful", "experiments"];
+        if (oiseTourismeOnly) {
+            section.innerHTML = projects.length
+                ? `<div class="portfolio-section-grid">${order.flatMap(key => groups[key]).join("")}</div>`
+                : "<p>Aucun autre projet Oise Tourisme trouvé pour le moment.</p>";
+            return;
+        }
         section.innerHTML = order
             .filter(key => groups[key].length)
             .map(key => `
@@ -106,6 +153,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             initialiseProjectSearchAndFilters();
         }
     } catch (error) {
+        if (oiseTourismeOnly) section.innerHTML = "<p>Impossible de charger les projets pour le moment.</p>";
         console.warn("Cartes dynamiques indisponibles, conservation des cartes HTML.", error);
     }
 });

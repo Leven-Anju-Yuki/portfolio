@@ -220,12 +220,56 @@ section {
     display: none;
 }
 
-/* Message affiché quand aucun projet ne correspond */
 .no-results {
-    display: none;
+    width: min(92%, 29rem);
+    margin: 1.6rem auto 1.2rem;
+    padding: .8rem 1.15rem 1.25rem;
+    border: 1px solid #b48653;
+    border-radius: 16px;
+    background: #fff4dc;
+    color: #382319;
     text-align: center;
-    font-weight: bold;
-    margin-top: 20px;
+    box-shadow: 0 4px 12px rgba(58, 34, 15, .16);
+}
+
+.no-results-azazel {
+    position: relative;
+    height: 6rem;
+    overflow: hidden;
+}
+
+.no-results-azazel img {
+    position: absolute;
+    bottom: -.8rem;
+    left: 50%;
+    width: 9.5rem;
+    height: 9.5rem;
+    transform: translateX(-50%);
+}
+
+.no-results h2 {
+    margin: .4rem 0 .35rem;
+    color: #572d4b !important;
+    font: 700 1.45rem/1.2 Georgia, serif;
+    text-shadow: none !important;
+    text-transform: none !important;
+}
+
+.no-results p {
+    margin: 0 0 .85rem;
+}
+
+#reset-project-search {
+    padding: .45rem .8rem;
+    border: 1px solid #57304a;
+    border-radius: 7px;
+    background: #57304a;
+    color: #fff4dc;
+    font-weight: 600;
+}
+
+#reset-project-search:hover {
+    background: #402138;
 }
 
 /* =================================================== */
@@ -513,22 +557,154 @@ aside {
     width: calc(100% - 2rem);
     max-width: 17.5rem;
     margin: .7rem 0 .45rem;
-    padding: .45rem .25rem 0;
-    border-top: 1px solid rgba(47, 31, 14, .38);
-    color: #21160d;
+    padding: .35rem .5rem;
+    border-radius: 6px;
+    background: #342417;
+    color: #f5dfb6;
     text-align: center;
-    text-shadow: 0 1px 2px #f4dda9;
-    line-height: 1.45;
+    line-height: 1.55;
 }
 
 .accueil .project-dates small {
-    font-size: .84rem;
+    font-size: .9rem;
 }
 
 .accueil .project-dates time {
     display: inline-block;
-    font-weight: 650;
+    color: #fff9ec;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
+}
+
+.accueil .oise-projects {
+    width: min(94%, 1120px);
+    margin: clamp(1rem, 3vw, 2.5rem) auto 3rem;
+}
+
+.oise-projects-heading {
+    padding: clamp(1.25rem, 4vw, 2.75rem);
+    border: 1px solid #6d3e48;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #342031, #55343c);
+    color: #fff3da;
+}
+
+.oise-projects-heading nav {
+    margin-bottom: 1.1rem;
+}
+
+.oise-projects-heading a {
+    color: #ffe2ae;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.oise-projects-heading h1,
+.oise-context h2,
+.oise-observatory h2,
+#oise-autres-projets {
+    font-family: Georgia, "Times New Roman", serif;
+    text-align: left;
+    text-transform: none !important;
+    text-shadow: none !important;
+}
+
+.oise-projects-heading h1 {
+    margin: 0 0 .45rem;
+    font-size: clamp(1.9rem, 4vw, 3rem);
+}
+
+.oise-projects p {
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+}
+
+.oise-context {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+.oise-context > section,
+.oise-observatory {
+    border: 1px solid #c5a16e;
+    border-radius: 16px;
+    background: #fff4dc;
+    color: #362316;
+}
+
+.oise-context > section {
+    display: block;
+    margin: 0;
+    padding: 1.2rem 1.4rem;
+}
+
+.oise-context h2,
+.oise-observatory h2 {
+    margin: 0 0 .5rem;
+    color: #5b2c4a !important;
+    font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+}
+
+.oise-observatory {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    overflow: hidden;
+}
+
+.oise-observatory img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+}
+
+.oise-observatory-copy {
+    align-self: center;
+    padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.oise-observatory-link {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: .55rem .85rem;
+    border-radius: .4rem;
+    background: #57304a;
+    color: #fff4dc;
+    font-weight: 700;
+}
+
+.oise-observatory-link:hover,
+.oise-observatory-link:focus-visible {
+    background: #402138;
+    color: #fff4dc;
+}
+
+#oise-autres-projets {
+    margin: 1.6rem 0 .7rem;
+    font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+}
+
+.accueil .oise-projects #projects-grid {
+    width: 100%;
+}
+
+.accueil .oise-projects .portfolio-section-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+@media (max-width: 700px) {
+    .oise-observatory {
+        grid-template-columns: 1fr;
+    }
+
+    .oise-observatory img {
+        height: auto;
+    }
 }
 
 /* Les projets phares ont une présence légèrement plus forte, sans changer

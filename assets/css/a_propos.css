@@ -81,9 +81,22 @@ body.apropos .presentation-card h3 {
     overflow-wrap: anywhere;
 }
 
+body.apropos #Apropos,
+body.apropos #competence,
+body.apropos .presentation-card h2,
+body.apropos .competence-card h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    text-transform: none !important;
+}
+
+body.apropos #Apropos {
+    width: min(94%, 1120px);
+}
+
 body.apropos .presentation-card h2 {
     margin: 0 0 .25rem;
     color: #612967;
+    font-size: clamp(1.7rem, 3vw, 2.45rem);
 }
 
 body.apropos .presentation-card h3 {
@@ -114,6 +127,33 @@ body.apropos .presentation-card li + li {
 
 body.apropos .presentation-card strong {
     color: #612967;
+}
+
+body.apropos .oise-projects-link {
+    position: relative;
+    color: #612967;
+    text-decoration: underline;
+    text-underline-offset: .15em;
+}
+
+body.apropos .oise-projects-hint {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    bottom: 100%;
+    left: 50%;
+    width: 10.5rem;
+    padding: .5rem .65rem;
+    border-radius: .4rem;
+    background: #48244a;
+    color: #fff5dc;
+    font: 600 .85rem/1.35 system-ui, sans-serif;
+    text-align: center;
+    transform: translateX(-50%);
+}
+
+body.apropos .oise-projects-link:is(:hover, :focus-visible) .oise-projects-hint {
+    display: block;
 }
 
 /* =====================================================================
@@ -216,25 +256,30 @@ body.apropos .diplome-info .bouton a {
    COMPÉTENCES
    ===================================================================== */
 
+body.apropos #competence,
+body.apropos .competences-grid {
+    width: min(94%, 1400px);
+}
+
 body.apropos .competences-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
-    gap: .75rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
     align-items: stretch;
-    width: min(94%, 1120px);
     margin: 0 auto 2rem !important;
 }
 
 body.apropos .competence-card {
     display: flex;
     justify-content: flex-start;
-    gap: .6rem;
+    gap: clamp(.8rem, 1.3vw, 1.15rem);
     width: 100%;
     min-width: 0;
     margin: 0;
-    padding: .85rem 1rem;
-    background: #fff5dc;
+    padding: clamp(1.05rem, 1.8vw, 1.5rem);
+    background: linear-gradient(145deg, #fff8e6, #f8ebcf);
     border: 1px solid #cda973;
+    border-top: 3px solid #a56d36;
     border-radius: 12px;
     box-shadow: none;
 }
@@ -242,25 +287,25 @@ body.apropos .competence-card {
 body.apropos .competence-card h3 {
     margin: 0;
     color: #612967;
-    font-size: 1.05rem;
-    line-height: 1.3;
+    font-size: clamp(1.45rem, 2vw, 1.85rem);
+    line-height: 1.25;
 }
 
 body.apropos .competence-card ul {
     display: flex;
     flex-wrap: wrap;
-    gap: .25rem .4rem;
+    gap: .45rem .55rem;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 body.apropos .competence-card li {
-    padding: .1rem .45rem;
+    padding: .22rem .6rem;
     border-radius: 5px;
     background: #f3e3be;
     color: #533218;
-    font-size: .86rem;
+    font-size: clamp(1.05rem, 1.3vw, 1.2rem);
     line-height: 1.45;
 }
 
@@ -268,13 +313,15 @@ body.apropos .competence-logos {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: .45rem;
+    gap: clamp(.55rem, 1vw, .85rem);
     margin-top: auto;
+    padding-top: .75rem;
+    border-top: 1px solid #dbc29c;
 }
 
 body.apropos .competence-logos .logo-competence {
-    width: 29px;
-    height: 29px;
+    width: clamp(40px, 4vw, 54px);
+    height: clamp(40px, 4vw, 54px);
     object-fit: contain;
 }
 
@@ -318,6 +365,10 @@ body.apropos .competence-logos .logo-competence {
    ===================================================================== */
 
 @media screen and (max-width: 1050px) {
+    body.apropos .competences-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     body.apropos .diplomes-section {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         row-gap: 34px;
@@ -329,6 +380,15 @@ body.apropos .competence-logos .logo-competence {
    ===================================================================== */
 
 @media screen and (max-width: 760px) {
+    body.apropos #competence,
+    body.apropos .competences-grid {
+        width: min(92%, 430px);
+    }
+
+    body.apropos .competences-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     body.apropos>h2 {
         width: 92%;
         margin-top: 24px;
@@ -354,10 +414,6 @@ body.apropos .competence-logos .logo-competence {
 
     body.apropos .presentation-card {
         padding: 18px;
-    }
-
-    body.apropos .presentation-card h2 {
-        font-size: 1.55rem;
     }
 
     body.apropos .presentation-card h3 {
@@ -393,6 +449,7 @@ body.apropos .competence-logos .logo-competence {
     body.apropos .diplomes-section,
     body.apropos .sectionazetmoi,
     body.apropos .competences-grid,
+    body.apropos #competence,
     body.apropos>h2 {
         width: 94%;
     }

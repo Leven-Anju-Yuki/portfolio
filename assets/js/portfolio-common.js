@@ -352,20 +352,29 @@ const githubDateFormat = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris"
 });
 
-function renderProjectDates(project, repo, showUpdate = false) {
-  if (!project.repository) return "";
-  const { createdAt, pushedAt, updatedAt } = projectGitHubDates(project, repo);
-  const dates = [
+const localPageDateFormat = new Intl.DateTimeFormat("fr-FR", {
+  dateStyle: "medium",
+  timeZone: "Europe/Paris"
+});
+
+function renderProjectDates(project, repo, showUpdate = false, localPage) {
+  const { createdAt, pushedAt, updatedAt } = project.repository ? projectGitHubDates(project, repo) : {};
+  const hasRepositoryDates = Boolean(createdAt || pushedAt || updatedAt);
+  const formatter = hasRepositoryDates ? githubDateFormat : localPageDateFormat;
+  const dates = hasRepositoryDates ? [
     ["Création du dépôt", createdAt],
     ["Dernier push", pushedAt],
     ["Dernière mise à jour GitHub", showUpdate || !pushedAt ? updatedAt : null]
+  ] : [
+    ["Création de la page", localPage?.createdAt],
+    ["Dernière modification", localPage?.updatedAt]
   ];
 
   return dates.flatMap(([label, value]) => {
     if (!value) return [];
     const date = new Date(value);
     if (!Number.isFinite(date.getTime())) return [];
-    return [`<small>${label} · <time datetime="${date.toISOString()}">${githubDateFormat.format(date)}</time></small>`];
+    return [`<small>${label} · <time datetime="${date.toISOString()}">${formatter.format(date)}</time></small>`];
   }).join("<br>");
 }
 // Récupère la quantité de code utilisée pour chaque langage du dépôt.

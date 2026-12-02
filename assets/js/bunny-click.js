@@ -56,3 +56,102 @@
     document.addEventListener('click', handleInteraction, true);
     document.addEventListener('touchstart', handleInteraction, { passive: true, capture: true });
 })();
+
+(function () {
+    const pointer = matchMedia("(any-hover: hover) and (any-pointer: fine)");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const assets = new URL("../image/", document.currentScript.src);
+    const preferenceKey = "portfolio-cursor";
+
+    async function loadImage(filename) {
+        const image = new Image();
+        image.src = new URL(filename, assets).href;
+        await image.decode();
+        image.alt = "";
+        return image;
+    }
+
+    const setting = document.createElement("label");
+    setting.className = "bunny-cursor-setting";
+    setting.innerHTML = 'Curseur <select><option value="normal">Normal</option><option value="azazel">Azazel</option></select>';
+    const select = setting.querySelector("select");
+    try {
+        if (localStorage.getItem(preferenceKey) === "azazel") select.value = "azazel";
+    } catch { /* Le réglage reste utilisable pendant la visite. */ }
+
+    const cursor = document.createElement("span");
+    cursor.className = "bunny-cursor";
+    cursor.setAttribute("aria-hidden", "true");
+    document.body.append(cursor, setting);
+
+    let images;
+    let ready = false;
+    let idleTimer;
+    let previousX;
+    function hideCursor() {
+        clearTimeout(idleTimer);
+        document.body.classList.remove("has-bunny-cursor");
+        cursor.classList.remove("is-running");
+        previousX = undefined;
+    }
+
+    async function updateCursorSetting() {
+        hideCursor();
+        setting.hidden = !pointer.matches || reducedMotion.matches;
+        if (setting.hidden || select.value !== "azazel" || ready) return;
+
+        try {
+            images ??= Promise.all([
+                loadImage("https://res.cloudinary.com/dgrszi9wf/image/upload/v1792230120/lapinous/Ouverture_du_jeu/animations/azazel_course__gif_7275ba8e8ba0073b.gif"),
+                loadImage("lapin-curseur-assis.png")
+            ]);
+            cursor.replaceChildren(...await images);
+            ready = true;
+        } catch {
+            images = undefined;
+            if (select.value === "azazel") {
+                select.value = "normal";
+                rememberCursorSetting();
+            }
+        }
+    }
+
+    function rememberCursorSetting() {
+        try {
+            localStorage.setItem(preferenceKey, select.value);
+        } catch { /* Le réglage reste utilisable pendant la visite. */ }
+    }
+
+    select.addEventListener("change", () => {
+        rememberCursorSetting();
+        updateCursorSetting();
+    });
+
+    document.addEventListener("pointermove", event => {
+        if (event.pointerType !== "mouse" || !ready || setting.hidden || select.value !== "azazel") return;
+        if (setting.contains(event.target)) {
+            hideCursor();
+            return;
+        }
+        if (previousX !== undefined && event.clientX !== previousX) {
+            cursor.classList.toggle("is-facing-left", event.clientX < previousX);
+        }
+        previousX = event.clientX;
+        cursor.style.left = `${event.clientX}px`;
+        cursor.style.top = `${event.clientY}px`;
+        cursor.classList.add("is-running");
+        document.body.classList.add("has-bunny-cursor");
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => cursor.classList.remove("is-running"), 180);
+    }, { passive: true });
+
+    document.documentElement.addEventListener("pointerleave", hideCursor);
+    document.addEventListener("pointerdown", event => {
+        if (event.pointerType !== "mouse") hideCursor();
+    }, { passive: true });
+    document.addEventListener("visibilitychange", hideCursor);
+    window.addEventListener("blur", hideCursor);
+    pointer.addEventListener("change", updateCursorSetting);
+    reducedMotion.addEventListener("change", updateCursorSetting);
+    updateCursorSetting();
+})();

@@ -109,7 +109,7 @@ function filterProjects(category = window.currentCategory || "all") {
     });
 
     if (noResults) {
-        noResults.style.display = visibleCount ? "none" : "block";
+        noResults.hidden = visibleCount > 0;
     }
 }
 
@@ -139,3 +139,10 @@ window.updateFilterCounts = updateFilterCounts;
 window.initialiseProjectSearchAndFilters = initialiseProjectSearchAndFilters;
 
 document.addEventListener("DOMContentLoaded", initialiseProjectSearchAndFilters);
+
+document.getElementById("reset-project-search")?.addEventListener("click", () => {
+    const searchInput = document.getElementById("search-input");
+    if (searchInput) searchInput.value = "";
+    filterProjects("all");
+    searchInput?.focus();
+});

@@ -8,8 +8,8 @@
 
     <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="../assets/css/style.css">
-    <link rel="stylesheet" href="../assets/css/readme.css?v=20261202-couverture">
-    <link rel="stylesheet" href="../assets/css/bunny-click.css">
+    <link rel="stylesheet" href="../assets/css/readme.css?v=20261202-scroll">
+    <link rel="stylesheet" href="../assets/css/bunny-click.css?v=20261202-choix-curseur">
 
     <link rel="shortcut icon" type="image/png" href="../assets/image/portefeuille.png">
 </head>
@@ -32,13 +32,16 @@
             <p>Chargement du README…</p>
         </article>
     </main>
+    <button type="button" aria-label="Retour en haut de la page" id="scrollUpBtn" onclick="scrollToTop()"
+        title="Retour en haut">↑</button>
     <!-- Marked permet de reconnaître le Markdown de type GitHub. -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="../assets/js/scroll-up.js"></script>
 
     <!-- Les fonctions communes doivent être chargées avant le lecteur README. -->
     <script src="../assets/js/portfolio-common.js?v=20261111"></script>
     <script src="../assets/js/readme-viewer.js?v=20261202-couverture"></script>
-    <script src="../assets/js/bunny-click.js"></script>
+    <script src="../assets/js/bunny-click.js?v=20261202-choix-curseur"></script>
 </body>
 
 </html>

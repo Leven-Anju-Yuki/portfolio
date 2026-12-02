@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <link href="./assets/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="./assets/css/style accueil.css?v=20261202-dates-integrees" rel="stylesheet" />
+    <link href="./assets/css/style accueil.css?v=20261202-recherche" rel="stylesheet" />
     <link href="./assets/css/header.css" rel="stylesheet" />
     <link href="./assets/image/portefeuille.png" rel="shortcut icon" type="image/png" />
     <!-- Fichier manifest pour les applications web progressives -->
@@ -29,7 +29,7 @@
     <meta content="https://leven-anju-yuki.github.io/portfolio/index.html" property="og:url" />
     <meta content="https://leven-anju-yuki.github.io/portfolio/assets/image/az-et-moi.jpg" property="og:image" />
     <meta content="Portfolio" property="og:site_name" />
-    <link rel="stylesheet" href="./assets/css/bunny-click.css" />
+    <link rel="stylesheet" href="./assets/css/bunny-click.css?v=20261202-choix-curseur" />
 </head>
 
 <body class="accueil">
@@ -101,7 +101,16 @@
         </button>
         <!-- Ajoutez plus de boutons de filtre selon vos catégories -->
     </div>
-    <div class="no-results" id="no-results">Aucun projet trouvé dans cette catégorie.</div>
+    <div class="no-results" id="no-results" hidden>
+        <div class="no-results-azazel">
+            <img src="./assets/image/lapin-curseur-assis.png" width="512" height="512" alt="" />
+        </div>
+        <div role="status">
+            <h2>Aucun projet trouvé</h2>
+            <p>Essaie un autre mot-clé ou affiche tous les projets.</p>
+        </div>
+        <button id="reset-project-search" type="button">Afficher tous les projets</button>
+    </div>
     <section class="row justify-content-center">
         <aside class="col-12 col-lg-3 php" data-project-id="projet-dragons">
             <center>
@@ -454,13 +463,13 @@
         ↑
     </button>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-    <script src="assets/js/filtre.js"></script>
+    <script src="assets/js/filtre.js?v=20261202-recherche"></script>
     <script src="assets/js/installer.js"></script>
     <script src="assets/js/scroll-up.js"></script>
     <script src="assets/js/dashboard-access.js"></script>
-    <script src="assets/js/portfolio-common.js?v=20261202"></script>
-    <script src="assets/js/portfolio-index.js?v=20261202"></script>
-    <script src="./assets/js/bunny-click.js"></script>
+    <script src="assets/js/portfolio-common.js?v=20261202-dates-pages"></script>
+    <script src="assets/js/portfolio-index.js?v=20261202-dates-pages"></script>
+    <script src="./assets/js/bunny-click.js?v=20261202-choix-curseur"></script>
 </body>
 
 </html>
