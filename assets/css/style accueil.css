@@ -509,24 +509,25 @@ aside {
 }
 
 .accueil .project-dates {
-    margin: .6rem .75rem .4rem;
-    padding: .5rem .65rem;
-    border: 1px solid #9a6a37;
-    border-radius: 8px;
-    background: #fff3d6;
-    color: #4a2d17;
+    align-self: center;
+    width: calc(100% - 2rem);
+    max-width: 17.5rem;
+    margin: .7rem 0 .45rem;
+    padding: .45rem .25rem 0;
+    border-top: 1px solid rgba(47, 31, 14, .38);
+    color: #21160d;
     text-align: center;
+    text-shadow: 0 1px 2px #f4dda9;
+    line-height: 1.45;
 }
 
 .accueil .project-dates small {
-    font-size: .875rem;
-    line-height: 1.55;
+    font-size: .84rem;
 }
 
 .accueil .project-dates time {
     display: inline-block;
-    color: #25170e;
-    font-weight: 700;
+    font-weight: 650;
     font-variant-numeric: tabular-nums;
 }
 
