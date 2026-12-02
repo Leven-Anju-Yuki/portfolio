@@ -116,12 +116,12 @@
     width: 100%;
     margin: 1.25rem 0;
     overflow-x: auto;
-    border: 1px solid rgba(19, 83, 90, 0.4);
+    border: 1px solid rgba(98, 56, 20, 0.4);
     border-radius: 10px;
 }
 
 .readme-table-wrapper:focus-visible {
-    outline: 2px solid #5d2563;
+    outline: 2px solid #8b3f00;
     outline-offset: 3px;
 }
 
@@ -138,7 +138,7 @@
 .readme-document td {
     min-width: 6rem;
     padding: .65rem clamp(.65rem, 2vw, 1rem);
-    border: 1px solid rgba(19, 83, 90, 0.2);
+    border: 1px solid rgba(98, 56, 20, 0.2);
     text-align: left;
     vertical-align: top;
 }
@@ -146,22 +146,22 @@
 .readme-document .readme-align-center { text-align: center; }
 .readme-document .readme-align-right { text-align: right; }
 
-/* En-tête prune pour bien distinguer les colonnes */
 .readme-document th {
-    background: #5d2563;
-    color: #ffffff;
+    background: #58351e;
+    color: #fff8e1;
     font-weight: 700;
 }
 
-/* Une ligne sur deux en lavande légère */
 .readme-document tbody tr:nth-child(even) {
-    background: rgba(190, 174, 226, 0.18);
+    background: rgba(225, 130, 7, 0.09);
 }
 
-/* Mise en évidence discrète au survol */
 .readme-document tbody tr:hover {
-    background: rgba(19, 83, 90, 0.12);
+    background: rgba(225, 130, 7, 0.16);
 }
+
+.readme-document td code { color: #723900; }
+.readme-document th code, .readme-document th a { color: inherit; }
 
 /* Les paragraphes ou codes présents dans les cellules ne créent
    pas d'espacement excessif. */

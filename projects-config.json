@@ -4,6 +4,11 @@
   "projects": [
     {
       "id": "projet-dragons",
+      "githubDates": {
+        "createdAt": "2024-03-22T08:12:52Z",
+        "pushedAt": "2024-11-30T18:22:18Z",
+        "updatedAt": "2024-11-30T18:22:21Z"
+      },
       "repository": "Dragon",
       "title": "projet Dragons",
       "visible": true,
@@ -56,6 +61,11 @@
     },
     {
       "id": "projet-manga-jeux",
+      "githubDates": {
+        "createdAt": "2023-09-19T13:16:58Z",
+        "pushedAt": "2025-06-07T14:07:32Z",
+        "updatedAt": "2025-06-07T14:07:40Z"
+      },
       "repository": "MangaGame",
       "title": "projet manga jeux",
       "visible": true,
@@ -1086,6 +1096,11 @@
     },
     {
       "id": "projet_reattribution_structures",
+      "githubDates": {
+        "createdAt": "2026-07-16T09:28:01Z",
+        "pushedAt": "2026-12-02T10:57:16Z",
+        "updatedAt": "2026-07-22T14:37:08Z"
+      },
       "repository": "Projet_Reattribution_Structures",
       "title": "Projet Reattribution Structures",
       "visible": true,
@@ -1723,6 +1738,11 @@
     },
     {
       "id": "automatisation_suivi_qualite",
+      "githubDates": {
+        "createdAt": "2026-07-22T09:05:42Z",
+        "pushedAt": "2026-12-02T10:59:15Z",
+        "updatedAt": "2026-11-02T11:45:48Z"
+      },
       "repository": "automatisation_suivi_qualite",
       "title": "automatisation suivi qualite",
       "visible": true,
@@ -1794,6 +1814,11 @@
     },
     {
       "id": "jarvis",
+      "githubDates": {
+        "createdAt": "2026-07-30T12:13:38Z",
+        "pushedAt": "2026-09-03T10:17:22Z",
+        "updatedAt": "2026-09-03T10:18:11Z"
+      },
       "repository": "JARVIS",
       "title": "JARVIS",
       "visible": true,
@@ -1879,6 +1904,11 @@
     },
     {
       "id": "observatoire_meteo_frequentation",
+      "githubDates": {
+        "createdAt": "2026-11-23T16:49:18Z",
+        "pushedAt": "2026-11-23T16:49:30Z",
+        "updatedAt": "2026-11-23T16:56:10Z"
+      },
       "repository": "Observatoire_meteo_frequentation",
       "title": "Observatoire meteo frequentation",
       "visible": true,

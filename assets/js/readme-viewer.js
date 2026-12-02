@@ -30,8 +30,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     currentReadmeProject = project;
 
-    // Affiche dans la page README la même image que celle de la carte d'accueil.
-    displayProjectCover(project);
     document.title = `${project.title || project.repository} - Portfolio`;
     title.textContent = project.title || project.repository || "Projet";
     description.textContent = project.description || "";
@@ -45,10 +43,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const readme = project.readmeMarkdown?.trim() ? project : publishedReadme;
     if (!readme?.readmeMarkdown?.trim()) {
         content.innerHTML = "<p>La présentation de ce projet sera bientôt disponible.</p>";
+        displayProjectCover(project, content);
         return;
     }
 
     content.innerHTML = renderSafeMarkdown(readme.readmeMarkdown, readme);
+    displayProjectCover(project, content);
 });
 
 
@@ -81,9 +81,23 @@ function resolvePortfolioImageUrl(originalUrl) {
     return url;
 }
 
-// Affiche l'image choisie dans le dashboard pour la carte du projet.
-// Aucune deuxième image n'est à renseigner : on utilise directement project.image.
-function displayProjectCover(project) {
+function waitForReadmeImage(image) {
+    if (image.complete) return Promise.resolve(image.naturalWidth > 0);
+
+    return new Promise(resolve => {
+        const finish = () => {
+            image.removeEventListener("load", finish);
+            image.removeEventListener("error", finish);
+            resolve(image.naturalWidth > 0);
+        };
+        image.addEventListener("load", finish);
+        image.addEventListener("error", finish);
+        image.loading = "eager";
+    });
+}
+
+// Utilise l'image de la carte si le README ne contient aucune image qui s'affiche.
+async function displayProjectCover(project, content) {
     const container = document.getElementById("readme-cover-container");
     const image = document.getElementById("readme-cover");
 
@@ -91,23 +105,16 @@ function displayProjectCover(project) {
 
     const imageUrl = String(project?.image || "").trim();
 
-    // Si aucune image n'a été choisie, la zone reste complètement masquée.
-    if (!imageUrl) {
-        container.hidden = true;
-        image.removeAttribute("src");
-        return;
+    if (!imageUrl) return;
+
+    for (const inlineImage of content.querySelectorAll("img")) {
+        if (!inlineImage.getClientRects().length || getComputedStyle(inlineImage).visibility !== "visible") continue;
+        if (await waitForReadmeImage(inlineImage)) return;
     }
 
-    image.src = resolvePortfolioImageUrl(imageUrl);
     image.alt = `Illustration du projet ${project.title || project.repository || ""}`;
-
-    // Une ancienne adresse d'image ne doit pas laisser une icône cassée.
-    image.onerror = () => {
-        container.hidden = true;
-        image.removeAttribute("src");
-    };
-
-    container.hidden = false;
+    image.src = resolvePortfolioImageUrl(imageUrl);
+    if (await waitForReadmeImage(image)) container.hidden = false;
 }
 
 // Retrouve une image relative qui a été copiée par le dashboard.
@@ -149,15 +156,15 @@ function renderInlineMarkdown(text, project) {
         return token;
     };
 
-    // Images Markdown : ![texte](image.png)
     let prepared = String(text || "").replace(
-        /!\[([^\]]*)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g,
-        (match, alt, url) => protect(renderReadmeImage(project, url, alt))
+        /`([^`]+)`|!\[([^\]]*)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g,
+        (_, code, alt, url) => protect(code === undefined
+            ? renderReadmeImage(project, url, alt)
+            : `<code>${esc(code)}</code>`)
     );
 
     // On protège tout le reste avant de créer les balises autorisées.
     prepared = esc(prepared)
-        .replace(/`([^`]+)`/g, "<code>$1</code>")
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
         .replace(/__([^_]+)__/g, "<strong>$1</strong>")
         .replace(/\*([^*]+)\*/g, "<em>$1</em>")
