@@ -144,7 +144,7 @@ function renderReadmeImage(project, url, alt = "", width = "") {
 function renderInlineMarkdown(text, project) {
     const placeholders = [];
     const protect = html => {
-        const token = `@@README_TOKEN_${placeholders.length}@@`;
+        const token = `@@README-TOKEN-${placeholders.length}@@`;
         placeholders.push(html);
         return token;
     };
@@ -167,7 +167,7 @@ function renderInlineMarkdown(text, project) {
         .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<span class="readme-relative-link">$1</span>');
 
     placeholders.forEach((html, index) => {
-        prepared = prepared.replace(`@@README_TOKEN_${index}@@`, html);
+        prepared = prepared.replace(`@@README-TOKEN-${index}@@`, () => html);
     });
 
     return prepared;
@@ -195,6 +195,58 @@ function renderAllowedHtmlLine(line, project) {
     return null;
 }
 
+function splitReadmeTableRow(line) {
+    const cells = [""];
+    let hasSeparator = false;
+    for (const part of line.trim().match(/\\.|[^\\|]+|[\\|]/g) || []) {
+        if (part === "|") {
+            hasSeparator = true;
+            cells.push("");
+        } else {
+            cells[cells.length - 1] += part === "\\|" ? "|" : part;
+        }
+    }
+
+    if (!hasSeparator) return null;
+    if (cells[0] === "") cells.shift();
+    if (cells[cells.length - 1] === "") cells.pop();
+    return cells.map(cell => cell.trim());
+}
+
+function renderReadmeTable(lines, start, project) {
+    const headers = splitReadmeTableRow(lines[start]);
+    if (!headers?.length) return null;
+
+    const delimiter = lines[start + 1]?.trim() || "";
+    const columns = splitReadmeTableRow(delimiter) || [delimiter];
+    if (headers.length !== columns.length || !columns.every(column => /^:?-+:?$/.test(column))) {
+        return null;
+    }
+
+    const alignments = columns.map(column => {
+        if (column.endsWith(":")) return column.startsWith(":") ? "center" : "right";
+        return "left";
+    });
+    const renderCells = (cells, tag) => alignments.map((alignment, index) =>
+        `<${tag}${tag === "th" ? ' scope="col"' : ""} class="readme-align-${alignment}">${renderInlineMarkdown(cells[index], project)}</${tag}>`
+    ).join("");
+
+    const rows = [];
+    let next = start + 2;
+    for (; next < lines.length; next++) {
+        if (/^\s*(?:```|~~~|#{1,6}\s|>|[-+*]\s|\d+[.)]\s)/.test(lines[next])) break;
+        const cells = splitReadmeTableRow(lines[next]);
+        if (!cells) break;
+        rows.push(`<tr>${renderCells(cells, "td")}</tr>`);
+    }
+
+    const body = rows.length ? `<tbody>${rows.join("")}</tbody>` : "";
+    return {
+        html: `<div class="readme-table-wrapper" tabindex="0" role="region" aria-label="Tableau du README"><table><thead><tr>${renderCells(headers, "th")}</tr></thead>${body}</table></div>`,
+        next
+    };
+}
+
 // Transforme le README en HTML sans exécuter de script ni de code dangereux.
 function renderSafeMarkdown(markdown, project) {
     const lines = String(markdown || "").replace(/\r\n/g, "\n").split("\n");
@@ -208,8 +260,8 @@ function renderSafeMarkdown(markdown, project) {
         listType = "";
     }
 
-    for (const originalLine of lines) {
-        const line = originalLine;
+    for (let index = 0; index < lines.length; index++) {
+        const line = lines[index];
 
         if (line.startsWith("```")) {
             closeList();
@@ -280,6 +332,14 @@ function renderSafeMarkdown(markdown, project) {
         if (/^(-{3,}|\*{3,})$/.test(line.trim())) {
             closeList();
             html.push("<hr>");
+            continue;
+        }
+
+        const table = renderReadmeTable(lines, index, project);
+        if (table) {
+            closeList();
+            html.push(table.html);
+            index = table.next - 1;
             continue;
         }
 
