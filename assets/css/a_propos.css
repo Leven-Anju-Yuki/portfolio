@@ -29,12 +29,12 @@ body.apropos>h2 {
 
 body.apropos .sectionazetmoi {
     display: grid;
-    grid-template-columns: minmax(280px, 0.75fr) minmax(0, 1.4fr);
-    gap: 28px;
+    grid-template-columns: minmax(260px, 2fr) minmax(0, 3fr);
+    gap: clamp(14px, 2vw, 24px);
     align-items: stretch;
 
-    width: min(94%, 1400px);
-    margin: 20px auto 42px !important;
+    width: min(94%, 1120px);
+    margin: 12px auto 28px !important;
 }
 
 body.apropos .sectionazetmoi>aside,
@@ -44,22 +44,31 @@ body.apropos .sectionazetmoi>article {
 }
 
 body.apropos .sectionazetmoi>aside {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    position: relative;
+    min-width: 0;
+    min-height: 100%;
+    overflow: hidden;
+    border-radius: 18px;
 }
 
 body.apropos .azetmoi {
     display: block;
-    width: min(100%, 430px);
-    height: auto;
-    margin: auto;
-    border-radius: 18px;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: inherit;
+    box-shadow: none;
+    object-fit: cover;
+    object-position: 55% 45%;
 }
 
 body.apropos .presentation-card {
     min-width: 0;
-    padding: clamp(18px, 3vw, 34px);
+    padding: clamp(16px, 2.2vw, 26px);
+    justify-content: flex-start;
 
     background: rgba(255, 248, 225, 0.94);
     border: 2px solid rgba(93, 37, 99, 0.35);
@@ -72,9 +81,31 @@ body.apropos .presentation-card h3 {
     overflow-wrap: anywhere;
 }
 
+body.apropos .presentation-card h2 { margin: 0 0 .25rem; }
+
+body.apropos .presentation-card h3 {
+    margin: 0 0 .75rem;
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+    line-height: 1.35;
+}
+
 body.apropos .presentation-card p,
 body.apropos .presentation-card li {
-    line-height: 1.7;
+    line-height: 1.5;
+}
+
+body.apropos .presentation-card p {
+    margin: 0 0 .6rem;
+    padding: 0;
+}
+
+body.apropos .presentation-card ul {
+    margin: 0;
+    padding-left: 1.2rem;
+}
+
+body.apropos .presentation-card li + li {
+    margin-top: .25rem;
 }
 
 /* =====================================================================
@@ -296,25 +327,13 @@ body.apropos .competence-logos .logo-competence {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         row-gap: 34px;
     }
-
-    body.apropos .sectionazetmoi {
-        grid-template-columns: 1fr;
-    }
-
-    body.apropos .sectionazetmoi>aside {
-        order: 1;
-    }
-
-    body.apropos .sectionazetmoi>article {
-        order: 2;
-    }
 }
 
 /* =====================================================================
    MOBILE
    ===================================================================== */
 
-@media screen and (max-width: 700px) {
+@media screen and (max-width: 760px) {
     body.apropos>h2 {
         width: 92%;
         margin-top: 24px;
@@ -322,9 +341,20 @@ body.apropos .competence-logos .logo-competence {
     }
 
     body.apropos .sectionazetmoi {
+        grid-template-columns: minmax(0, 1fr);
         width: 92%;
-        gap: 18px;
-        margin: 14px auto 35px !important;
+        gap: 14px;
+        margin: 12px auto 24px !important;
+    }
+
+    body.apropos .sectionazetmoi>aside {
+        aspect-ratio: 1;
+        max-height: 440px;
+        min-height: 0;
+    }
+
+    body.apropos .azetmoi {
+        object-position: 55% 30%;
     }
 
     body.apropos .presentation-card {
