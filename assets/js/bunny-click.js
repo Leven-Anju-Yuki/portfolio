@@ -103,7 +103,7 @@
         try {
             images ??= Promise.all([
                 loadImage("https://res.cloudinary.com/dgrszi9wf/image/upload/v1792230120/lapinous/Ouverture_du_jeu/animations/azazel_course__gif_7275ba8e8ba0073b.gif"),
-                loadImage("lapin-curseur-assis.png")
+                loadImage("Azazel/lapin-curseur-assis.png")
             ]);
             cursor.replaceChildren(...await images);
             ready = true;

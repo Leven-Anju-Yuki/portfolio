@@ -55,8 +55,6 @@ function ensureKnownDistinctProjects(config) {
     foodProject.destination = "demo";
     foodProject.localPage = "";
     foodProject.publicUrl = foodProject.publicUrl || "https://leven-anju-yuki.github.io/nourriture-lapin/";
-    foodProject.image = "https://api.microlink.io/?url=https://leven-anju-yuki.github.io/nourriture-lapin/&screenshot=true&meta=false&embed=screenshot.url";
-    foodProject.imageMode = "legacy";
     foodProject.categoryOverride = "";
   }
 

@@ -67,6 +67,10 @@
     user-select: none;
 }
 
+.bunny-cursor:not(.is-running) {
+    transform: translate(-50%, -50%);
+}
+
 .bunny-cursor.is-facing-left img {
     transform: scaleX(-1);
 }
