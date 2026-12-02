@@ -115,7 +115,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <h2>${esc(project.title || repo.name.replaceAll("-", " "))}</h2>
                     ${languageTags}
                     ${projectDates ? `<p class="project-dates">${projectDates}</p>` : ""}
-                    <a class="project-card-link" href="${esc(href)}" ${opensNewTab ? 'target="_blank" rel="noopener noreferrer"' : ""}>Voir plus</a>
+                    <a class="bouton project-card-link" href="${esc(href)}" ${opensNewTab ? 'target="_blank" rel="noopener noreferrer"' : ""}>Voir plus</a>
                 </center>
             </aside>`;
 

@@ -417,16 +417,29 @@ aside {
 
 .accueil section.row.justify-content-center > aside,
 .accueil .portfolio-project-card {
+    --project-frame-width: clamp(18px, 2vw, 30px);
     width: auto !important;
     max-width: none !important;
     margin: 0 !important;
-    padding: 7px 7px 12px;
-    border: 1px solid #8e633b;
-    border-radius: 14px;
-    background: linear-gradient(155deg, #fff5dc, #ecd3a7);
-    box-shadow: 0 4px 10px rgba(49, 28, 12, .24);
+    padding: var(--project-frame-width) var(--project-frame-width) calc(var(--project-frame-width) + 8px);
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(155deg, rgba(255, 246, 222, .38), rgba(251, 224, 172, .2));
+    background-clip: content-box;
     overflow: hidden;
     display: flex;
+}
+
+.accueil section.row.justify-content-center > aside::before,
+.accueil .portfolio-project-card::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border: var(--project-frame-width) solid transparent;
+    border-image: url("../image/cadre.png") 235 stretch;
+    filter: saturate(.52) brightness(.92);
+    pointer-events: none;
 }
 
 .accueil section.row.justify-content-center > aside > center,
@@ -445,10 +458,8 @@ aside {
     width: 100%;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    box-sizing: border-box;
-    border: 1px solid #c09b6d;
-    border-radius: 8px;
-    background: linear-gradient(145deg, #ead7b7, #f8ebd3);
+    border-radius: 7px 7px 0 0;
+    background: rgba(255, 255, 255, 0.28);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -481,21 +492,10 @@ aside {
 }
 
 .accueil .project-card-link {
-    display: inline-block;
-    min-width: 7rem;
-    padding: .5rem .85rem;
-    border: 1px solid #412238;
-    border-radius: 7px;
-    background: #59354c;
-    color: #fff3dc;
-    font-weight: 700;
-    text-align: center;
+    color: #000;
+    font-size: 1.5rem;
+    font-weight: 500;
     text-decoration: none;
-}
-
-.accueil .project-card-link:is(:hover, :focus-visible) {
-    background: #412238;
-    color: #fff3dc;
 }
 
 @media (max-width: 1200px) {
@@ -713,18 +713,11 @@ aside {
     }
 }
 
-/* Les projets phares ont une présence légèrement plus forte, sans changer
-   complètement le style historique du portfolio. */
-.accueil .portfolio-project-card.is-featured {
-    border-color: #825276;
-    box-shadow: 0 4px 12px rgba(75, 38, 67, .28);
-}
-
 .accueil .featured-project-badge {
     position: absolute;
     z-index: 4;
-    top: 8px;
-    left: 8px;
+    top: calc(var(--project-frame-width) + 8px);
+    left: calc(var(--project-frame-width) + 8px);
     padding: 5px 9px;
     border-radius: 999px;
     background: rgba(93, 37, 99, 0.94);
@@ -756,15 +749,15 @@ aside {
 .accueil .project-context-badges {
     position: absolute;
     z-index: 4;
-    top: 8px;
-    left: 8px;
+    top: calc(var(--project-frame-width) + 8px);
+    left: calc(var(--project-frame-width) + 8px);
 
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 5px;
 
-    max-width: calc(100% - 16px);
+    max-width: calc(100% - var(--project-frame-width) * 2 - 16px);
 }
 
 /* Le badge Projet phare reste prune mais n'a plus besoin d'être positionné seul. */
@@ -797,8 +790,8 @@ aside {
 
 @media (max-width: 520px) {
     .accueil .project-context-badges {
-        top: 6px;
-        left: 6px;
+        top: calc(var(--project-frame-width) + 6px);
+        left: calc(var(--project-frame-width) + 6px);
         gap: 4px;
     }
 
