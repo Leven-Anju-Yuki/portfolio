@@ -39,12 +39,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         `<span style="--language-color:${languageColor(language)}">${esc(language)}</span>`
     ).join("");
 
-    if (!project.readmeMarkdown) {
+    const publishedReadme = (published?.projects || []).find(item =>
+        item.repository === project.repository && item.readmePath === project.readmePath
+    );
+    const readme = project.readmeMarkdown?.trim() ? project : publishedReadme;
+    if (!readme?.readmeMarkdown?.trim()) {
         content.innerHTML = "<p>La présentation de ce projet sera bientôt disponible.</p>";
         return;
     }
 
-    content.innerHTML = renderSafeMarkdown(project.readmeMarkdown, project);
+    content.innerHTML = renderSafeMarkdown(readme.readmeMarkdown, readme);
 });
 
 

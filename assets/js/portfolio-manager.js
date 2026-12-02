@@ -290,6 +290,7 @@ async function portfolioRefresh(keepCurrentChoices = true) {
                 const project = {
                     id: key,
                     repository: repo.name,
+                    githubDates: projectGitHubDates({}, repo),
                     title: repo.name.replaceAll("-", " ").replaceAll("_", " "),
                     visible: false,
                     autoCategory: primaryCategory,
@@ -318,6 +319,7 @@ async function portfolioRefresh(keepCurrentChoices = true) {
                 existing.set(key, project);
             } else {
                 saved.repository = repo.name;
+                saved.githubDates = projectGitHubDates(saved, repo);
                 saved.private = repo.private;
                 saved.fork = repo.fork;
                 saved.framework = detectedFramework || saved.framework || "";
@@ -329,7 +331,7 @@ async function portfolioRefresh(keepCurrentChoices = true) {
                 if (readmeFilesByRepo.has(key)) {
                     saved.readmeFiles = readmeFilesByRepo.get(key) || [];
                     if (!saved.readmePath || !saved.readmeFiles.includes(saved.readmePath)) {
-                        saved.readmePath = saved.readmeFiles[0] || "";
+                        pmSetReadmePath(saved, saved.readmeFiles[0] || "");
                     }
                 } else {
                     saved.readmeFiles = saved.readmeFiles || [];
@@ -442,7 +444,7 @@ async function pmRefreshReadmesForRow(button) {
     try {
         const files = await fetchRepositoryReadmeFiles(repo, token);
         project.readmeFiles = files;
-        if (!files.includes(project.readmePath)) project.readmePath = files[0] || "";
+        if (!files.includes(project.readmePath)) pmSetReadmePath(project, files[0] || "");
 
         const select = row.querySelector(".pm-readme-path");
         if (select) select.innerHTML = pmOptionList(files, project.readmePath, "Aucun README trouvé");
@@ -553,11 +555,12 @@ function renderPM() {
             ? project.languages.map(language => `<span class="pm-chip" style="border-color:${languageColor(language)}">${esc(language)}</span>`).join("")
             : '<span class="pm-empty">Aucun langage détecté</span>';
         const primary = primaryProjectCategory(repo || {}, project);
+        const projectDates = renderProjectDates(project, repo, true);
 
         return `<tr data-pm="${esc(project.id || project.repository)}">
             <td><input class="pm-visible" type="checkbox" ${project.visible !== false ? "checked" : ""}></td>
             <td><strong>${esc(project.title)}</strong><br><small>${esc(statusText)}</small></td>
-            <td>${esc(project.repository || "Page locale")}</td>
+            <td>${esc(project.repository || "Page locale")}${projectDates ? `<br>${projectDates}` : ""}</td>
             <td><div class="pm-languages">${languageHtml}</div></td>
             <td><select class="pm-category" aria-label="Catégorie technique de ${esc(project.title)}">${pmCategoryChoices(project)}</select></td>
             <td>
@@ -595,6 +598,15 @@ function renderPM() {
     filterDashboardProjects();
 }
 
+function pmSetReadmePath(project, path) {
+    if ((project.readmePath || "") === path) return;
+    project.readmePath = path;
+    delete project.readmeMarkdown;
+    delete project.readmeAssets;
+    delete project.readmeSnapshotAt;
+    delete project.readmeAvailable;
+}
+
 // Récupère toutes les valeurs saisies dans le tableau et les remet dans la configuration.
 function pmCollect(updateDate = true) {
     document.querySelectorAll("[data-pm]").forEach(row => {
@@ -624,7 +636,7 @@ function pmCollect(updateDate = true) {
         project.destination = row.querySelector(".pm-destination").value;
         project.localPage = row.querySelector(".pm-local")?.value.trim() || "";
         project.publicUrl = row.querySelector(".pm-public")?.value.trim() || "";
-        project.readmePath = row.querySelector(".pm-readme-path")?.value || "";
+        pmSetReadmePath(project, row.querySelector(".pm-readme-path")?.value || "");
         project.imageMode = row.querySelector(".pm-image-mode").value;
         const selectedImage = row.querySelector(".pm-image")?.value || "";
         if (project.imageMode === "asset") project.image = selectedImage;
@@ -650,7 +662,7 @@ async function pmSyncReadmes(config = pmConfig) {
         if (!repo) continue;
         if (status) status.textContent = `Copie locale des README : ${index + 1}/${selected.length}…`;
         const markdown = await fetchReadmeMarkdown(repo, token, project.readmePath || "");
-        if (markdown) {
+        if (markdown.trim()) {
             project.readmeMarkdown = markdown;
             // Copie aussi les images relatives du README. Elles restent visibles même
             // lorsque le dépôt GitHub est privé et que le visiteur n'a pas le token.
@@ -662,10 +674,8 @@ async function pmSyncReadmes(config = pmConfig) {
             );
             project.readmeSnapshotAt = new Date().toISOString();
             project.readmeAvailable = true;
-        } else {
+        } else if (!project.readmeMarkdown?.trim()) {
             project.readmeAvailable = false;
-            project.readmeMarkdown = "";
-            project.readmeAssets = {};
         }
     }
     return config;
@@ -679,7 +689,12 @@ async function pmSave() {
         const config = pmCollect();
         await pmSyncReadmes(config);
         saveDraftConfig(config);
-        document.getElementById("pm-message").textContent = "Sélection et README enregistrés. Recharge index.html pour tester.";
+        const missingReadmes = config.projects.filter(project =>
+            project.visible !== false && project.destination === "readme" && !project.readmeMarkdown?.trim()
+        ).map(project => project.title || project.repository);
+        document.getElementById("pm-message").textContent = missingReadmes.length
+            ? `Sélection enregistrée. README sans contenu importé : ${missingReadmes.join(", ")}.`
+            : "Sélection et README enregistrés. Recharge index.html pour tester.";
     } finally {
         if (button?.tagName === "BUTTON") button.disabled = false;
     }

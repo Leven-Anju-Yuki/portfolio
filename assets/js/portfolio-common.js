@@ -267,6 +267,11 @@ function consolidateMergedProjects(config) {
       return normalizeProjectKey(project.repository) === key || normalizeProjectKey(project.id) === key;
     }));
     for (const duplicate of duplicates) {
+      if (duplicate.repository && duplicate.repository !== target.repository) {
+        target.githubDates = duplicate.githubDates;
+      } else {
+        target.githubDates = { ...target.githubDates, ...duplicate.githubDates };
+      }
       target.repository = duplicate.repository || target.repository || "";
       target.languages = duplicate.languages?.length ? duplicate.languages : (target.languages || []);
       target.languageBytes = Object.keys(duplicate.languageBytes || {}).length ? duplicate.languageBytes : (target.languageBytes || {});
@@ -330,6 +335,38 @@ async function fetchRepositories(token="", includeStarred=false) {
   let starred=[]; if(includeStarred) starred=await fetchPaged(`https://api.github.com/users/${PORTFOLIO_GITHUB_USER}/starred`,token);
   const map=new Map(); [...owned,...starred].forEach(r=>map.set(r.full_name,r));
   return [...map.values()];
+}
+
+function projectGitHubDates(project, repo) {
+  const saved = project.githubDates || {};
+  return {
+    createdAt: repo?.created_at || saved.createdAt || null,
+    pushedAt: repo?.pushed_at === undefined ? saved.pushedAt ?? null : repo.pushed_at,
+    updatedAt: repo?.updated_at || saved.updatedAt || null
+  };
+}
+
+const githubDateFormat = new Intl.DateTimeFormat("fr-FR", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Europe/Paris"
+});
+
+function renderProjectDates(project, repo, showUpdate = false) {
+  if (!project.repository) return "";
+  const { createdAt, pushedAt, updatedAt } = projectGitHubDates(project, repo);
+  const dates = [
+    ["Création du dépôt", createdAt],
+    ["Dernier push", pushedAt],
+    ["Dernière mise à jour GitHub", showUpdate || !pushedAt ? updatedAt : null]
+  ];
+
+  return dates.flatMap(([label, value]) => {
+    if (!value) return [];
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return [];
+    return [`<small>${label} · <time datetime="${date.toISOString()}">${githubDateFormat.format(date)}</time></small>`];
+  }).join("<br>");
 }
 // Récupère la quantité de code utilisée pour chaque langage du dépôt.
 async function fetchLanguages(repo, token="") { try { return await githubFetch(repo.languages_url,token); } catch { return {}; } }

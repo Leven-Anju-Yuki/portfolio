@@ -40,6 +40,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             const primary = primaryProjectCategory(repo, project);
             const category = primary.category;
             const href = destination(repo, project);
+            const opensNewTab = /^https?:/.test(href)
+                && project.destination !== "readme"
+                && href !== localReadmeUrl(project);
             const image = projectImage(repo, project);
             const portfolioSection = project.portfolioSection || inferPortfolioSection(repo, project);
             const languageTags = languages.length
@@ -47,6 +50,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 : "";
 
             const cardBadges = [];
+            const projectDates = renderProjectDates(project, repo);
 
             if (portfolioSection === "featured") {
                 cardBadges.push('<span class="featured-project-badge">⭐ Projet phare</span>');
@@ -69,7 +73,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <div class="cadre-container"><img class="projet" src="${esc(image)}" alt="Aperçu ${esc(project.title || repo.name)}" onerror="this.onerror=null;this.src=PORTFOLIO_WORK_GIF"></div>
                     <h2>${esc(project.title || repo.name.replaceAll("-", " "))}</h2>
                     ${languageTags}
-                    <a href="${esc(href)}" ${/^https?:/.test(href) ? 'target="_blank" rel="noopener noreferrer"' : ""}><button class="bouton"><h4>voir plus</h4></button></a>
+                    ${projectDates ? `<p class="project-dates">${projectDates}</p>` : ""}
+                    <a href="${esc(href)}" ${opensNewTab ? 'target="_blank" rel="noopener noreferrer"' : ""}><button class="bouton"><h4>voir plus</h4></button></a>
                 </center>
             </aside>`;
 
