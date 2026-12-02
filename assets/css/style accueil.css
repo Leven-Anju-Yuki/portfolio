@@ -508,6 +508,28 @@ aside {
     min-height: 100%;
 }
 
+.accueil .project-dates {
+    margin: .6rem .75rem .4rem;
+    padding: .5rem .65rem;
+    border: 1px solid #9a6a37;
+    border-radius: 8px;
+    background: #fff3d6;
+    color: #4a2d17;
+    text-align: center;
+}
+
+.accueil .project-dates small {
+    font-size: .875rem;
+    line-height: 1.55;
+}
+
+.accueil .project-dates time {
+    display: inline-block;
+    color: #25170e;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
 /* Les projets phares ont une présence légèrement plus forte, sans changer
    complètement le style historique du portfolio. */
 .accueil .portfolio-project-card.is-featured {
