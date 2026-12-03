@@ -39,7 +39,11 @@ async function loadLocalPageDates() {
     }
 }
 
-document.addEventListener("DOMContentLoaded", async () => {
+window.portfolioProjectsReady = new Promise(resolve => {
+    document.addEventListener("DOMContentLoaded", () => resolve(renderPortfolioProjects()), { once: true });
+});
+
+async function renderPortfolioProjects() {
     const section = document.querySelector("section.row.justify-content-center");
     if (!section) return;
     section.id = "projects-grid";
@@ -70,7 +74,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         const repoMap = new Map(repos.map(repo => [repo.name.toLowerCase(), repo]));
         const groups = { featured: [], useful: [], experiments: [] };
 
-        let projects = (config.projects || []).filter(project => project.visible !== false);
+        if (!config.projects?.length) throw new Error("Catalogue indisponible");
+        let projects = config.projects.filter(project => project.visible !== false);
         if (oiseTourismeOnly) {
             const matches = await Promise.all(projects.map(project =>
                 isOiseTourismeProject(project, repoMap.get((project.repository || "").toLowerCase()))
@@ -85,7 +90,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 full_name: `${config.githubUser || PORTFOLIO_GITHUB_USER}/${project.repository || project.id}`,
                 html_url: project.repository ? `https://github.com/${config.githubUser || PORTFOLIO_GITHUB_USER}/${project.repository}` : "#",
                 homepage: project.publicUrl || "",
-                owner: { avatar_url: "./assets/image/portefeuille.png" },
+                owner: { avatar_url: "./assets/image/portfolio-icone-192.png" },
                 _languages: Object.fromEntries((project.languages || []).map(language => [language, 1]))
             };
 
@@ -171,4 +176,4 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (oiseTourismeOnly) section.innerHTML = "<p>Impossible de charger les projets pour le moment.</p>";
         console.warn("Cartes dynamiques indisponibles, conservation des cartes HTML.", error);
     }
-});
+}

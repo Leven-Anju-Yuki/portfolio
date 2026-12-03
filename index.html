@@ -8,31 +8,39 @@
     <meta name="theme-color" content="#3a1e31" />
     <style>
         html { background-color: #3a1e31; }
-        .portfolio-launch { display: none; }
-        @media (display-mode: standalone) {
-            .portfolio-launch:not([hidden]) {
-                display: grid;
-                position: fixed;
-                inset: 0;
-                z-index: 10000;
-                place-content: center;
-                justify-items: center;
-                gap: .75rem;
-                background: #3a1e31;
-                color: #fff3da;
-                font: 600 1.15rem Georgia, serif;
-                pointer-events: none;
-            }
-            .portfolio-launch img { width: 112px; height: 112px; }
+        html.portfolio-intro-active { overflow: hidden; }
+        .portfolio-intro:not([hidden]) {
+            position: fixed;
+            inset: 0;
+            height: 100dvh;
+            z-index: 10000;
+            overflow: hidden;
+            background: #593923;
+        }
+        .portfolio-intro__skip {
+            position: absolute;
+            z-index: 2;
+            right: max(1rem, env(safe-area-inset-right));
+            bottom: max(1rem, env(safe-area-inset-bottom));
+            padding: .5rem .85rem;
+            border: 1px solid #e4c89d;
+            border-radius: 8px;
+            background: #30251d;
+            color: #fff4dc;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .portfolio-intro:not([hidden]) { display: none; }
         }
     </style>
     <link href="./assets/css/bootstrap.min.css" rel="stylesheet" />
     <link href="./assets/css/style accueil.css?v=20261203-apercus" rel="stylesheet" />
     <link href="./assets/css/header.css" rel="stylesheet" />
-    <link href="./assets/image/portefeuille-192.png" rel="icon" type="image/png" sizes="192x192" />
-    <link href="./assets/image/portefeuille-192.png" rel="apple-touch-icon" />
+    <link href="./assets/image/intro/intro.css?v=1" rel="stylesheet" />
+    <script defer src="./assets/image/intro/intro.js?v=1" onerror="window.portfolioIntroBoot?.finish()"></script>
+    <link href="./assets/image/portfolio-icone-32.png" rel="icon" type="image/png" sizes="32x32" />
+    <link href="./assets/image/portfolio-icone-192.png" rel="apple-touch-icon" />
     <!-- Fichier manifest pour les applications web progressives -->
-    <link href="./manifest.json?v=dossier" rel="manifest" />
+    <link href="./manifest.json?v=portfolio" rel="manifest" />
     <title>Portfolio</title>
     <!-- Balises Meta SEO -->
     <meta
@@ -55,24 +63,60 @@
 </head>
 
 <body class="accueil">
-    <div class="portfolio-launch" id="portfolio-launch" aria-hidden="true" hidden>
-        <img src="./assets/image/portefeuille-192.png" width="112" height="112" alt="" />
-        <span>Portfolio de Florie</span>
+    <div class="portfolio-intro" id="portfolio-intro" role="dialog" aria-modal="true"
+        aria-label="Ouverture du portfolio" hidden>
+        <div class="portfolio-intro__stage">
+            <img data-src="./assets/image/intro/attente.png" width="960" height="540" alt="" />
+            <div class="portfolio-intro__progress" role="progressbar" aria-label="Préparation des ressources"
+                aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="portfolio-intro__fill"></div>
+            </div>
+        </div>
+        <button class="portfolio-intro__skip" type="button">Passer l’introduction</button>
     </div>
     <script>
-        if (matchMedia("(display-mode: standalone)").matches) {
-            const launch = document.getElementById("portfolio-launch");
-            const hideLaunch = () => { launch.hidden = true; };
-            launch.hidden = false;
-            document.addEventListener("DOMContentLoaded", hideLaunch, { once: true });
-            setTimeout(hideLaunch, 1200);
-        }
+        (() => {
+            const root = document.getElementById("portfolio-intro");
+            const key = "portfolio-intro-seen";
+            let seen = false;
+            try { seen = sessionStorage.getItem(key) === "1"; } catch {}
+            const replay = new URLSearchParams(location.search).get("intro") === "1";
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches || (seen && !replay)) {
+                root.remove();
+                return;
+            }
+            if (replay) {
+                const url = new URL(location.href);
+                url.searchParams.delete("intro");
+                history.replaceState(history.state, "", url);
+            }
+
+            function finish(remember = false) {
+                if (!root.isConnected) return;
+                clearTimeout(timeout);
+                if (remember) {
+                    try { sessionStorage.setItem(key, "1"); } catch {}
+                }
+                document.documentElement.classList.remove("portfolio-intro-active");
+                root.dispatchEvent(new Event("portfolio:intro-close"));
+                root.remove();
+            }
+
+            const timeout = setTimeout(finish, 24000);
+            const scene = root.querySelector("img");
+            scene.addEventListener("error", () => finish(), { once: true });
+            root.querySelector("button").addEventListener("click", () => finish(true));
+            window.portfolioIntroBoot = { finish };
+            root.hidden = false;
+            document.documentElement.classList.add("portfolio-intro-active");
+            scene.src = scene.dataset.src;
+        })();
     </script>
     <header>
         <nav class="navbar navbar-expand-md bg-dark navbar-dark">
             <!-- Brand -->
             <a class="navbar-brand" href="./index.html"><img alt="" class="portefeuille"
-                    src="./assets/image/portefeuille.png" /></a>
+                    src="./assets/image/portfolio-icone-192.png" /></a>
             <!-- Toggler/collapsibe Button -->
             <button class="navbar-toggler" data-target="#collapsibleNavbar" data-toggle="collapse" type="button">
                 <span class="navbar-toggler-icon"></span>
@@ -488,7 +532,7 @@
     </section>
     <footer>
         <center>
-            <p>© 2021 Portfolio</p>
+            <p>© 2021 Portfolio <a href="./index.html?intro=1">Rejouer l’introduction</a></p>
         </center>
     </footer>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
@@ -503,7 +547,7 @@
     <script src="assets/js/scroll-up.js"></script>
     <script src="assets/js/dashboard-access.js"></script>
     <script src="assets/js/portfolio-common.js?v=20261202-cadres"></script>
-    <script src="assets/js/portfolio-index.js?v=20261203-travaux"></script>
+    <script src="assets/js/portfolio-index.js?v=20261203-intro"></script>
     <script src="./assets/js/bunny-click.js?v=20261202-azazel-images"></script>
 </body>
 
