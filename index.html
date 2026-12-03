@@ -5,12 +5,34 @@
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="theme-color" content="#3a1e31" />
+    <style>
+        html { background-color: #3a1e31; }
+        .portfolio-launch { display: none; }
+        @media (display-mode: standalone) {
+            .portfolio-launch:not([hidden]) {
+                display: grid;
+                position: fixed;
+                inset: 0;
+                z-index: 10000;
+                place-content: center;
+                justify-items: center;
+                gap: .75rem;
+                background: #3a1e31;
+                color: #fff3da;
+                font: 600 1.15rem Georgia, serif;
+                pointer-events: none;
+            }
+            .portfolio-launch img { width: 112px; height: 112px; }
+        }
+    </style>
     <link href="./assets/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="./assets/css/style accueil.css?v=20261202-cadre-patine" rel="stylesheet" />
+    <link href="./assets/css/style accueil.css?v=20261203-apercus" rel="stylesheet" />
     <link href="./assets/css/header.css" rel="stylesheet" />
-    <link href="./assets/image/portefeuille.png" rel="shortcut icon" type="image/png" />
+    <link href="./assets/image/portefeuille-192.png" rel="icon" type="image/png" sizes="192x192" />
+    <link href="./assets/image/portefeuille-192.png" rel="apple-touch-icon" />
     <!-- Fichier manifest pour les applications web progressives -->
-    <link href="./manifest.json" rel="manifest" />
+    <link href="./manifest.json?v=dossier" rel="manifest" />
     <title>Portfolio</title>
     <!-- Balises Meta SEO -->
     <meta
@@ -33,6 +55,19 @@
 </head>
 
 <body class="accueil">
+    <div class="portfolio-launch" id="portfolio-launch" aria-hidden="true" hidden>
+        <img src="./assets/image/portefeuille-192.png" width="112" height="112" alt="" />
+        <span>Portfolio de Florie</span>
+    </div>
+    <script>
+        if (matchMedia("(display-mode: standalone)").matches) {
+            const launch = document.getElementById("portfolio-launch");
+            const hideLaunch = () => { launch.hidden = true; };
+            launch.hidden = false;
+            document.addEventListener("DOMContentLoaded", hideLaunch, { once: true });
+            setTimeout(hideLaunch, 1200);
+        }
+    </script>
     <header>
         <nav class="navbar navbar-expand-md bg-dark navbar-dark">
             <!-- Brand -->
@@ -468,7 +503,7 @@
     <script src="assets/js/scroll-up.js"></script>
     <script src="assets/js/dashboard-access.js"></script>
     <script src="assets/js/portfolio-common.js?v=20261202-cadres"></script>
-    <script src="assets/js/portfolio-index.js?v=20261202-contour"></script>
+    <script src="assets/js/portfolio-index.js?v=20261203-travaux"></script>
     <script src="./assets/js/bunny-click.js?v=20261202-azazel-images"></script>
 </body>
 

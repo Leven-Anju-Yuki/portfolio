@@ -476,6 +476,17 @@ aside {
     border-radius: 0;
 }
 
+.accueil .cadre-container [hidden] {
+    display: none;
+}
+
+.accueil .project-preview-unavailable {
+    padding: .5rem;
+    color: #382319;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
 .accueil section.row.justify-content-center h2 {
     padding: 8px 8px 0;
     font-size: clamp(1rem, 1.4vw, 1.45rem);

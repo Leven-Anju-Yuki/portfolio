@@ -234,8 +234,8 @@
       "destination": "demo",
       "localPage": "",
       "publicUrl": "https://leven-anju-yuki.github.io/CalculatriceFront/",
-      "image": "https://api.microlink.io/?url=https://leven-anju-yuki.github.io/CalculatriceFront/&screenshot=true&meta=false&embed=screenshot.url",
-      "imageMode": "legacy",
+      "image": "assets/image/image-accueil/calculatrice.png",
+      "imageMode": "asset",
       "description": "",
       "languages": [
         "HTML",
@@ -363,8 +363,8 @@
       "destination": "demo",
       "localPage": "",
       "publicUrl": "https://leven-anju-yuki.github.io/Convertisseur-euro/",
-      "image": "https://api.microlink.io/?url=https://leven-anju-yuki.github.io/Convertisseur-euro/&screenshot=true&meta=false&embed=screenshot.url",
-      "imageMode": "legacy",
+      "image": "assets/image/image-accueil/convertisseur de devise.png",
+      "imageMode": "asset",
       "description": "Convertisseur",
       "languages": [
         "HTML",
@@ -802,8 +802,8 @@
       "destination": "demo",
       "localPage": "",
       "publicUrl": "https://leven-anju-yuki.github.io/Wolf-s-Hunt/",
-      "image": "https://api.microlink.io/?url=https://leven-anju-yuki.github.io/Wolf-s-Hunt/&screenshot=true&meta=false&embed=screenshot.url",
-      "imageMode": "legacy",
+      "image": "assets/image/image-accueil/wolf.png",
+      "imageMode": "asset",
       "description": "",
       "languages": [
         "JavaScript",

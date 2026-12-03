@@ -43,6 +43,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     const section = document.querySelector("section.row.justify-content-center");
     if (!section) return;
     section.id = "projects-grid";
+    section.addEventListener("error", event => {
+        const image = event.target;
+        if (!image.matches?.(".portfolio-project-card .projet")) return;
+        const placeholder = image.nextElementSibling;
+        if (!placeholder?.matches(".project-preview-unavailable")) return;
+        if (image.src !== PORTFOLIO_WORK_GIF) {
+            image.src = PORTFOLIO_WORK_GIF;
+            return;
+        }
+        image.hidden = true;
+        placeholder.hidden = false;
+    }, true);
     const oiseTourismeOnly = section.dataset.projectCollection === "oise-tourisme";
 
     try {
@@ -111,7 +123,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                 data-portfolio-section="${esc(portfolioSection)}">
                 <center>
                     ${cardBadges.length ? `<div class="project-context-badges">${cardBadges.join("")}</div>` : ""}
-                    <div class="cadre-container"><img class="projet" src="${esc(image)}" alt="Aperçu ${esc(project.title || repo.name)}" onerror="this.onerror=null;this.src=PORTFOLIO_WORK_GIF"></div>
+                    <div class="cadre-container">
+                        <img class="projet" src="${esc(image)}" alt="Aperçu ${esc(project.title || repo.name)}" loading="lazy">
+                        <span class="project-preview-unavailable" hidden>Aperçu indisponible</span>
+                    </div>
                     <h2>${esc(project.title || repo.name.replaceAll("-", " "))}</h2>
                     ${languageTags}
                     ${projectDates ? `<p class="project-dates">${projectDates}</p>` : ""}
