@@ -220,12 +220,51 @@ section {
     display: none;
 }
 
-/* Message affiché quand aucun projet ne correspond */
 .no-results {
-    display: none;
+    width: min(92%, 34rem);
+    margin: 1.6rem auto 1.2rem;
+    padding: .8rem 1.15rem 1.25rem;
+    border: 1px solid #b48653;
+    border-radius: 16px;
+    background: #fff4dc;
+    color: #382319;
     text-align: center;
-    font-weight: bold;
-    margin-top: 20px;
+    box-shadow: 0 4px 12px rgba(58, 34, 15, .16);
+}
+
+.no-results-azazel {
+    margin: 0 auto .35rem;
+}
+
+.no-results-azazel img {
+    width: 20rem;
+    max-width: 100%;
+    height: auto;
+}
+
+.no-results h2 {
+    margin: .4rem 0 .35rem;
+    color: #572d4b !important;
+    font: 700 1.45rem/1.2 Georgia, serif;
+    text-shadow: none !important;
+    text-transform: none !important;
+}
+
+.no-results p {
+    margin: 0 0 .85rem;
+}
+
+#reset-project-search {
+    padding: .45rem .8rem;
+    border: 1px solid #57304a;
+    border-radius: 7px;
+    background: #57304a;
+    color: #fff4dc;
+    font-weight: 600;
+}
+
+#reset-project-search:hover {
+    background: #402138;
 }
 
 /* =================================================== */
@@ -376,16 +415,35 @@ aside {
     align-items: stretch;
 }
 
-.accueil section.row.justify-content-center > aside {
+.accueil section.row.justify-content-center > aside,
+.accueil .portfolio-project-card {
+    --project-frame-width: clamp(18px, 2vw, 30px);
     width: auto !important;
     max-width: none !important;
     margin: 0 !important;
-    padding: 0 0 8px;
+    padding: var(--project-frame-width) var(--project-frame-width) calc(var(--project-frame-width) + 8px);
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(155deg, rgba(255, 246, 222, .38), rgba(251, 224, 172, .2));
+    background-clip: content-box;
     overflow: hidden;
     display: flex;
 }
 
-.accueil section.row.justify-content-center > aside > center {
+.accueil section.row.justify-content-center > aside::before,
+.accueil .portfolio-project-card::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border: var(--project-frame-width) solid transparent;
+    border-image: url("../image/cadre.png") 235 stretch;
+    filter: saturate(.52) brightness(.92);
+    pointer-events: none;
+}
+
+.accueil section.row.justify-content-center > aside > center,
+.accueil .portfolio-project-card > center {
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -418,6 +476,17 @@ aside {
     border-radius: 0;
 }
 
+.accueil .cadre-container [hidden] {
+    display: none;
+}
+
+.accueil .project-preview-unavailable {
+    padding: .5rem;
+    color: #382319;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
 .accueil section.row.justify-content-center h2 {
     padding: 8px 8px 0;
     font-size: clamp(1rem, 1.4vw, 1.45rem);
@@ -427,8 +496,17 @@ aside {
     padding: 0 8px;
 }
 
-.accueil section.row.justify-content-center .bouton {
+.accueil section.row.justify-content-center > aside > center > a,
+.accueil .project-card-link {
+    align-self: center;
     margin-top: auto;
+}
+
+.accueil .project-card-link {
+    color: #000;
+    font-size: 1.5rem;
+    font-weight: 500;
+    text-decoration: none;
 }
 
 @media (max-width: 1200px) {
@@ -491,35 +569,166 @@ aside {
     align-items: stretch;
 }
 
-.accueil .portfolio-project-card {
-    position: relative;
-    width: auto !important;
-    max-width: none !important;
-    margin: 0 !important;
-    padding: 0 0 8px;
+.accueil .project-dates {
+    align-self: center;
+    width: calc(100% - 2rem);
+    max-width: 17.5rem;
+    margin: .7rem 0 .45rem;
+    padding: .35rem .5rem;
+    border-radius: 6px;
+    background: #342417;
+    color: #f5dfb6;
+    text-align: center;
+    line-height: 1.55;
+}
+
+.accueil .project-dates small {
+    font-size: .9rem;
+}
+
+.accueil .project-dates time {
+    display: inline-block;
+    color: #fff9ec;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.accueil .oise-projects {
+    width: min(94%, 1120px);
+    margin: clamp(1rem, 3vw, 2.5rem) auto 3rem;
+}
+
+.oise-projects-heading {
+    padding: clamp(1.25rem, 4vw, 2.75rem);
+    border: 1px solid #6d3e48;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #342031, #55343c);
+    color: #fff3da;
+}
+
+.oise-projects-heading nav {
+    margin-bottom: 1.1rem;
+}
+
+.oise-projects-heading a {
+    color: #ffe2ae;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.oise-projects-heading h1,
+.oise-context h2,
+.oise-observatory h2,
+#oise-autres-projets {
+    font-family: Georgia, "Times New Roman", serif;
+    text-align: left;
+    text-transform: none !important;
+    text-shadow: none !important;
+}
+
+.oise-projects-heading h1 {
+    margin: 0 0 .45rem;
+    font-size: clamp(1.9rem, 4vw, 3rem);
+}
+
+.oise-projects p {
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+}
+
+.oise-context {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+.oise-context > section,
+.oise-observatory {
+    border: 1px solid #c5a16e;
+    border-radius: 16px;
+    background: #fff4dc;
+    color: #362316;
+}
+
+.oise-context > section {
+    display: block;
+    margin: 0;
+    padding: 1.2rem 1.4rem;
+}
+
+.oise-context h2,
+.oise-observatory h2 {
+    margin: 0 0 .5rem;
+    color: #5b2c4a !important;
+    font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+}
+
+.oise-observatory {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     overflow: hidden;
-    display: flex;
 }
 
-.accueil .portfolio-project-card > center {
+.oise-observatory img {
+    display: block;
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    min-height: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
 }
 
-/* Les projets phares ont une présence légèrement plus forte, sans changer
-   complètement le style historique du portfolio. */
-.accueil .portfolio-project-card.is-featured {
-    border-width: 3px;
-    box-shadow: 5px 5px 0 rgba(93, 37, 99, 0.32);
+.oise-observatory-copy {
+    align-self: center;
+    padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.oise-observatory-link {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: .55rem .85rem;
+    border-radius: .4rem;
+    background: #57304a;
+    color: #fff4dc;
+    font-weight: 700;
+}
+
+.oise-observatory-link:hover,
+.oise-observatory-link:focus-visible {
+    background: #402138;
+    color: #fff4dc;
+}
+
+#oise-autres-projets {
+    margin: 1.6rem 0 .7rem;
+    font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+}
+
+.accueil .oise-projects #projects-grid {
+    width: 100%;
+}
+
+.accueil .oise-projects .portfolio-section-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+@media (max-width: 700px) {
+    .oise-observatory {
+        grid-template-columns: 1fr;
+    }
+
+    .oise-observatory img {
+        height: auto;
+    }
 }
 
 .accueil .featured-project-badge {
     position: absolute;
     z-index: 4;
-    top: 8px;
-    left: 8px;
+    top: calc(var(--project-frame-width) + 8px);
+    left: calc(var(--project-frame-width) + 8px);
     padding: 5px 9px;
     border-radius: 999px;
     background: rgba(93, 37, 99, 0.94);
@@ -551,15 +760,15 @@ aside {
 .accueil .project-context-badges {
     position: absolute;
     z-index: 4;
-    top: 8px;
-    left: 8px;
+    top: calc(var(--project-frame-width) + 8px);
+    left: calc(var(--project-frame-width) + 8px);
 
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 5px;
 
-    max-width: calc(100% - 16px);
+    max-width: calc(100% - var(--project-frame-width) * 2 - 16px);
 }
 
 /* Le badge Projet phare reste prune mais n'a plus besoin d'être positionné seul. */
@@ -592,8 +801,8 @@ aside {
 
 @media (max-width: 520px) {
     .accueil .project-context-badges {
-        top: 6px;
-        left: 6px;
+        top: calc(var(--project-frame-width) + 6px);
+        left: calc(var(--project-frame-width) + 6px);
         gap: 4px;
     }
 

@@ -55,8 +55,6 @@ function ensureKnownDistinctProjects(config) {
     foodProject.destination = "demo";
     foodProject.localPage = "";
     foodProject.publicUrl = foodProject.publicUrl || "https://leven-anju-yuki.github.io/nourriture-lapin/";
-    foodProject.image = "https://api.microlink.io/?url=https://leven-anju-yuki.github.io/nourriture-lapin/&screenshot=true&meta=false&embed=screenshot.url";
-    foodProject.imageMode = "legacy";
     foodProject.categoryOverride = "";
   }
 
@@ -267,6 +265,11 @@ function consolidateMergedProjects(config) {
       return normalizeProjectKey(project.repository) === key || normalizeProjectKey(project.id) === key;
     }));
     for (const duplicate of duplicates) {
+      if (duplicate.repository && duplicate.repository !== target.repository) {
+        target.githubDates = duplicate.githubDates;
+      } else {
+        target.githubDates = { ...target.githubDates, ...duplicate.githubDates };
+      }
       target.repository = duplicate.repository || target.repository || "";
       target.languages = duplicate.languages?.length ? duplicate.languages : (target.languages || []);
       target.languageBytes = Object.keys(duplicate.languageBytes || {}).length ? duplicate.languageBytes : (target.languageBytes || {});
@@ -330,6 +333,47 @@ async function fetchRepositories(token="", includeStarred=false) {
   let starred=[]; if(includeStarred) starred=await fetchPaged(`https://api.github.com/users/${PORTFOLIO_GITHUB_USER}/starred`,token);
   const map=new Map(); [...owned,...starred].forEach(r=>map.set(r.full_name,r));
   return [...map.values()];
+}
+
+function projectGitHubDates(project, repo) {
+  const saved = project.githubDates || {};
+  return {
+    createdAt: repo?.created_at || saved.createdAt || null,
+    pushedAt: repo?.pushed_at === undefined ? saved.pushedAt ?? null : repo.pushed_at,
+    updatedAt: repo?.updated_at || saved.updatedAt || null
+  };
+}
+
+const githubDateFormat = new Intl.DateTimeFormat("fr-FR", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Europe/Paris"
+});
+
+const localPageDateFormat = new Intl.DateTimeFormat("fr-FR", {
+  dateStyle: "medium",
+  timeZone: "Europe/Paris"
+});
+
+function renderProjectDates(project, repo, showUpdate = false, localPage) {
+  const { createdAt, pushedAt, updatedAt } = project.repository ? projectGitHubDates(project, repo) : {};
+  const hasRepositoryDates = Boolean(createdAt || pushedAt || updatedAt);
+  const formatter = hasRepositoryDates ? githubDateFormat : localPageDateFormat;
+  const dates = hasRepositoryDates ? [
+    ["Création du dépôt", createdAt],
+    ["Dernier push", pushedAt],
+    ["Dernière mise à jour GitHub", showUpdate || !pushedAt ? updatedAt : null]
+  ] : [
+    ["Création de la page", localPage?.createdAt],
+    ["Dernière modification", localPage?.updatedAt]
+  ];
+
+  return dates.flatMap(([label, value]) => {
+    if (!value) return [];
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return [];
+    return [`<small>${label} · <time datetime="${date.toISOString()}">${formatter.format(date)}</time></small>`];
+  }).join("<br>");
 }
 // Récupère la quantité de code utilisée pour chaque langage du dépôt.
 async function fetchLanguages(repo, token="") { try { return await githubFetch(repo.languages_url,token); } catch { return {}; } }

@@ -24,6 +24,25 @@
 .readme-hero h1 { margin-bottom: .5rem; }
 .readme-hero p { text-align: center; }
 .readme-back { display:inline-block; color:white; text-decoration:none; background:linear-gradient(rgba(225,130,7,.85),rgba(0,0,0,.9)); border:2px solid #000; border-radius:9px; padding:.65rem 1rem; margin-bottom:1rem; }
+.readme-page #scrollUpBtn {
+    display: none;
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 200;
+    width: 45px;
+    height: 45px;
+    border: 2px solid #000;
+    border-radius: 50%;
+    background: linear-gradient(#a75d13, #302016);
+    color: #fff;
+    box-shadow: 3px 3px #000;
+    font-size: 1.3rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.readme-page #scrollUpBtn:hover { filter: brightness(1.15); }
+.readme-page #scrollUpBtn:focus-visible { outline: 2px solid #fff3d6; outline-offset: 3px; }
 .readme-tags { display:flex; flex-wrap:wrap; justify-content:center; gap:.45rem; margin-top:.8rem; }
 .readme-tags span { border:3px solid var(--language-color,#e18207); border-radius:999px; padding:.25rem .65rem; font-weight:700; background:#fff; }
 .readme-document { width: 100%; padding: clamp(1rem, 3vw, 2.25rem); line-height:1.7; overflow-wrap:anywhere; }
@@ -105,7 +124,7 @@
 
 /* =====================================================================
    TABLEAUX DES README
-   Ces règles transforment les tableaux Markdown en vrais tableaux HTML.
+   Mise en page des tableaux générés à partir du Markdown.
    ===================================================================== */
 
 /*
@@ -114,48 +133,54 @@
  */
 .readme-table-wrapper {
     width: 100%;
-    margin: 24px 0;
+    margin: 1.25rem 0;
     overflow-x: auto;
+    border: 1px solid rgba(98, 56, 20, 0.4);
     border-radius: 10px;
+}
+
+.readme-table-wrapper:focus-visible {
+    outline: 2px solid #8b3f00;
+    outline-offset: 3px;
 }
 
 /* Tableau principal */
 .readme-document table {
     width: 100%;
-    min-width: 620px;
+    min-width: 18rem;
     border-collapse: collapse;
-
     background: rgba(255, 248, 225, 0.97);
-    border: 2px solid #13535a;
 }
 
 /* Cellules d'en-tête et cellules normales */
 .readme-document th,
 .readme-document td {
-    padding: 12px 14px;
-
-    border: 1px solid rgba(19, 83, 90, 0.3);
-
+    min-width: 6rem;
+    padding: .65rem clamp(.65rem, 2vw, 1rem);
+    border: 1px solid rgba(98, 56, 20, 0.2);
     text-align: left;
     vertical-align: top;
 }
 
-/* En-tête prune pour bien distinguer les colonnes */
+.readme-document .readme-align-center { text-align: center; }
+.readme-document .readme-align-right { text-align: right; }
+
 .readme-document th {
-    background: #5d2563;
-    color: #ffffff;
+    background: #58351e;
+    color: #fff8e1;
     font-weight: 700;
 }
 
-/* Une ligne sur deux en lavande légère */
 .readme-document tbody tr:nth-child(even) {
-    background: rgba(190, 174, 226, 0.18);
+    background: rgba(225, 130, 7, 0.09);
 }
 
-/* Mise en évidence discrète au survol */
 .readme-document tbody tr:hover {
-    background: rgba(19, 83, 90, 0.12);
+    background: rgba(225, 130, 7, 0.16);
 }
+
+.readme-document td code { color: #723900; }
+.readme-document th code, .readme-document th a { color: inherit; }
 
 /* Les paragraphes ou codes présents dans les cellules ne créent
    pas d'espacement excessif. */

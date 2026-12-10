@@ -5,12 +5,42 @@
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="theme-color" content="#3a1e31" />
+    <style>
+        html { background-color: #3a1e31; }
+        html.portfolio-intro-active { overflow: hidden; }
+        .portfolio-intro:not([hidden]) {
+            position: fixed;
+            inset: 0;
+            height: 100dvh;
+            z-index: 10000;
+            overflow: hidden;
+            background: #593923;
+        }
+        .portfolio-intro__skip {
+            position: absolute;
+            z-index: 2;
+            right: max(1rem, env(safe-area-inset-right));
+            bottom: max(1rem, env(safe-area-inset-bottom));
+            padding: .5rem .85rem;
+            border: 1px solid #e4c89d;
+            border-radius: 8px;
+            background: #30251d;
+            color: #fff4dc;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .portfolio-intro:not([hidden]) { display: none; }
+        }
+    </style>
     <link href="./assets/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="./assets/css/style accueil.css" rel="stylesheet" />
+    <link href="./assets/css/style accueil.css?v=20261203-apercus" rel="stylesheet" />
     <link href="./assets/css/header.css" rel="stylesheet" />
-    <link href="./assets/image/portefeuille.png" rel="shortcut icon" type="image/png" />
+    <link href="./assets/image/intro/intro.css?v=1" rel="stylesheet" />
+    <script defer src="./assets/image/intro/intro.js?v=1" onerror="window.portfolioIntroBoot?.finish()"></script>
+    <link href="./assets/image/portfolio-icone-32.png" rel="icon" type="image/png" sizes="32x32" />
+    <link href="./assets/image/portfolio-icone-192.png" rel="apple-touch-icon" />
     <!-- Fichier manifest pour les applications web progressives -->
-    <link href="./manifest.json" rel="manifest" />
+    <link href="./manifest.json?v=portfolio" rel="manifest" />
     <title>Portfolio</title>
     <!-- Balises Meta SEO -->
     <meta
@@ -27,17 +57,66 @@
         property="og:description" />
     <meta content="website" property="og:type" />
     <meta content="https://leven-anju-yuki.github.io/portfolio/index.html" property="og:url" />
-    <meta content="https://leven-anju-yuki.github.io/portfolio/assets/image/az-et-moi.jpg" property="og:image" />
+    <meta content="https://leven-anju-yuki.github.io/portfolio/assets/image/Azazel/az-et-moi.jpg" property="og:image" />
     <meta content="Portfolio" property="og:site_name" />
-    <link rel="stylesheet" href="./assets/css/bunny-click.css" />
+    <link rel="stylesheet" href="./assets/css/bunny-click.css?v=20261202-azazel-images" />
 </head>
 
 <body class="accueil">
+    <div class="portfolio-intro" id="portfolio-intro" role="dialog" aria-modal="true"
+        aria-label="Ouverture du portfolio" hidden>
+        <div class="portfolio-intro__stage">
+            <img data-src="./assets/image/intro/attente.png" width="960" height="540" alt="" />
+            <div class="portfolio-intro__progress" role="progressbar" aria-label="Préparation des ressources"
+                aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="portfolio-intro__fill"></div>
+            </div>
+        </div>
+        <button class="portfolio-intro__skip" type="button">Passer l’introduction</button>
+    </div>
+    <script>
+        (() => {
+            const root = document.getElementById("portfolio-intro");
+            const key = "portfolio-intro-seen";
+            let seen = false;
+            try { seen = sessionStorage.getItem(key) === "1"; } catch {}
+            const replay = new URLSearchParams(location.search).get("intro") === "1";
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches || (seen && !replay)) {
+                root.remove();
+                return;
+            }
+            if (replay) {
+                const url = new URL(location.href);
+                url.searchParams.delete("intro");
+                history.replaceState(history.state, "", url);
+            }
+
+            function finish(remember = false) {
+                if (!root.isConnected) return;
+                clearTimeout(timeout);
+                if (remember) {
+                    try { sessionStorage.setItem(key, "1"); } catch {}
+                }
+                document.documentElement.classList.remove("portfolio-intro-active");
+                root.dispatchEvent(new Event("portfolio:intro-close"));
+                root.remove();
+            }
+
+            const timeout = setTimeout(finish, 24000);
+            const scene = root.querySelector("img");
+            scene.addEventListener("error", () => finish(), { once: true });
+            root.querySelector("button").addEventListener("click", () => finish(true));
+            window.portfolioIntroBoot = { finish };
+            root.hidden = false;
+            document.documentElement.classList.add("portfolio-intro-active");
+            scene.src = scene.dataset.src;
+        })();
+    </script>
     <header>
         <nav class="navbar navbar-expand-md bg-dark navbar-dark">
             <!-- Brand -->
             <a class="navbar-brand" href="./index.html"><img alt="" class="portefeuille"
-                    src="./assets/image/portefeuille.png" /></a>
+                    src="./assets/image/portfolio-icone-192.png" /></a>
             <!-- Toggler/collapsibe Button -->
             <button class="navbar-toggler" data-target="#collapsibleNavbar" data-toggle="collapse" type="button">
                 <span class="navbar-toggler-icon"></span>
@@ -101,7 +180,16 @@
         </button>
         <!-- Ajoutez plus de boutons de filtre selon vos catégories -->
     </div>
-    <div class="no-results" id="no-results">Aucun projet trouvé dans cette catégorie.</div>
+    <div class="no-results" id="no-results" hidden>
+        <div class="no-results-azazel">
+            <img src="./assets/image/Azazel/az-cherche.png" width="1254" height="1254" alt="" />
+        </div>
+        <div role="status">
+            <h2>Aucun projet trouvé</h2>
+            <p>Essaie un autre mot-clé ou affiche tous les projets.</p>
+        </div>
+        <button id="reset-project-search" type="button">Afficher tous les projets</button>
+    </div>
     <section class="row justify-content-center">
         <aside class="col-12 col-lg-3 php" data-project-id="projet-dragons">
             <center>
@@ -378,7 +466,7 @@
             <center>
                 <div class="cadre-container">
                     <img alt="Aperçu du projet Alimentation lapin" class="projet"
-                        src="https://api.microlink.io/?url=https://leven-anju-yuki.github.io/nourriture-lapin/nourriture&amp;screenshot=true&amp;meta=false&amp;embed=screenshot.url" />
+                        src="./assets/image/image-accueil/lapin_heureux.png" />
                 </div>
                 <h2>Alimentation lapin</h2>
                 <a href="https://leven-anju-yuki.github.io/nourriture-lapin/" target="_blank">
@@ -444,7 +532,7 @@
     </section>
     <footer>
         <center>
-            <p>© 2021 Portfolio</p>
+            <p>© 2021 Portfolio <a href="./index.html?intro=1">Rejouer l’introduction</a></p>
         </center>
     </footer>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
@@ -454,13 +542,13 @@
         ↑
     </button>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-    <script src="assets/js/filtre.js"></script>
+    <script src="assets/js/filtre.js?v=20261202-recherche"></script>
     <script src="assets/js/installer.js"></script>
     <script src="assets/js/scroll-up.js"></script>
     <script src="assets/js/dashboard-access.js"></script>
-    <script src="assets/js/portfolio-common.js"></script>
-    <script src="assets/js/portfolio-index.js"></script>
-    <script src="./assets/js/bunny-click.js"></script>
+    <script src="assets/js/portfolio-common.js?v=20261202-cadres"></script>
+    <script src="assets/js/portfolio-index.js?v=20261203-intro"></script>
+    <script src="./assets/js/bunny-click.js?v=20261202-azazel-images"></script>
 </body>
 
 </html>

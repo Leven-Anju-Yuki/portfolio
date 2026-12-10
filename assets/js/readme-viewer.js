@@ -30,8 +30,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     currentReadmeProject = project;
 
-    // Affiche dans la page README la même image que celle de la carte d'accueil.
-    displayProjectCover(project);
     document.title = `${project.title || project.repository} - Portfolio`;
     title.textContent = project.title || project.repository || "Projet";
     description.textContent = project.description || "";
@@ -39,12 +37,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         `<span style="--language-color:${languageColor(language)}">${esc(language)}</span>`
     ).join("");
 
-    if (!project.readmeMarkdown) {
+    const publishedReadme = (published?.projects || []).find(item =>
+        item.repository === project.repository && item.readmePath === project.readmePath
+    );
+    const readme = project.readmeMarkdown?.trim() ? project : publishedReadme;
+    if (!readme?.readmeMarkdown?.trim()) {
         content.innerHTML = "<p>La présentation de ce projet sera bientôt disponible.</p>";
+        displayProjectCover(project, content);
         return;
     }
 
-    content.innerHTML = renderSafeMarkdown(project.readmeMarkdown, project);
+    content.innerHTML = renderSafeMarkdown(readme.readmeMarkdown, readme);
+    displayProjectCover(project, content);
 });
 
 
@@ -77,9 +81,23 @@ function resolvePortfolioImageUrl(originalUrl) {
     return url;
 }
 
-// Affiche l'image choisie dans le dashboard pour la carte du projet.
-// Aucune deuxième image n'est à renseigner : on utilise directement project.image.
-function displayProjectCover(project) {
+function waitForReadmeImage(image) {
+    if (image.complete) return Promise.resolve(image.naturalWidth > 0);
+
+    return new Promise(resolve => {
+        const finish = () => {
+            image.removeEventListener("load", finish);
+            image.removeEventListener("error", finish);
+            resolve(image.naturalWidth > 0);
+        };
+        image.addEventListener("load", finish);
+        image.addEventListener("error", finish);
+        image.loading = "eager";
+    });
+}
+
+// Utilise l'image de la carte si le README ne contient aucune image qui s'affiche.
+async function displayProjectCover(project, content) {
     const container = document.getElementById("readme-cover-container");
     const image = document.getElementById("readme-cover");
 
@@ -87,23 +105,16 @@ function displayProjectCover(project) {
 
     const imageUrl = String(project?.image || "").trim();
 
-    // Si aucune image n'a été choisie, la zone reste complètement masquée.
-    if (!imageUrl) {
-        container.hidden = true;
-        image.removeAttribute("src");
-        return;
+    if (!imageUrl) return;
+
+    for (const inlineImage of content.querySelectorAll("img")) {
+        if (!inlineImage.getClientRects().length || getComputedStyle(inlineImage).visibility !== "visible") continue;
+        if (await waitForReadmeImage(inlineImage)) return;
     }
 
-    image.src = resolvePortfolioImageUrl(imageUrl);
     image.alt = `Illustration du projet ${project.title || project.repository || ""}`;
-
-    // Une ancienne adresse d'image ne doit pas laisser une icône cassée.
-    image.onerror = () => {
-        container.hidden = true;
-        image.removeAttribute("src");
-    };
-
-    container.hidden = false;
+    image.src = resolvePortfolioImageUrl(imageUrl);
+    if (await waitForReadmeImage(image)) container.hidden = false;
 }
 
 // Retrouve une image relative qui a été copiée par le dashboard.
@@ -140,20 +151,20 @@ function renderReadmeImage(project, url, alt = "", width = "") {
 function renderInlineMarkdown(text, project) {
     const placeholders = [];
     const protect = html => {
-        const token = `@@README_TOKEN_${placeholders.length}@@`;
+        const token = `@@README-TOKEN-${placeholders.length}@@`;
         placeholders.push(html);
         return token;
     };
 
-    // Images Markdown : ![texte](image.png)
     let prepared = String(text || "").replace(
-        /!\[([^\]]*)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g,
-        (match, alt, url) => protect(renderReadmeImage(project, url, alt))
+        /`([^`]+)`|!\[([^\]]*)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g,
+        (_, code, alt, url) => protect(code === undefined
+            ? renderReadmeImage(project, url, alt)
+            : `<code>${esc(code)}</code>`)
     );
 
     // On protège tout le reste avant de créer les balises autorisées.
     prepared = esc(prepared)
-        .replace(/`([^`]+)`/g, "<code>$1</code>")
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
         .replace(/__([^_]+)__/g, "<strong>$1</strong>")
         .replace(/\*([^*]+)\*/g, "<em>$1</em>")
@@ -163,7 +174,7 @@ function renderInlineMarkdown(text, project) {
         .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<span class="readme-relative-link">$1</span>');
 
     placeholders.forEach((html, index) => {
-        prepared = prepared.replace(`@@README_TOKEN_${index}@@`, html);
+        prepared = prepared.replace(`@@README-TOKEN-${index}@@`, () => html);
     });
 
     return prepared;
@@ -191,6 +202,58 @@ function renderAllowedHtmlLine(line, project) {
     return null;
 }
 
+function splitReadmeTableRow(line) {
+    const cells = [""];
+    let hasSeparator = false;
+    for (const part of line.trim().match(/\\.|[^\\|]+|[\\|]/g) || []) {
+        if (part === "|") {
+            hasSeparator = true;
+            cells.push("");
+        } else {
+            cells[cells.length - 1] += part === "\\|" ? "|" : part;
+        }
+    }
+
+    if (!hasSeparator) return null;
+    if (cells[0] === "") cells.shift();
+    if (cells[cells.length - 1] === "") cells.pop();
+    return cells.map(cell => cell.trim());
+}
+
+function renderReadmeTable(lines, start, project) {
+    const headers = splitReadmeTableRow(lines[start]);
+    if (!headers?.length) return null;
+
+    const delimiter = lines[start + 1]?.trim() || "";
+    const columns = splitReadmeTableRow(delimiter) || [delimiter];
+    if (headers.length !== columns.length || !columns.every(column => /^:?-+:?$/.test(column))) {
+        return null;
+    }
+
+    const alignments = columns.map(column => {
+        if (column.endsWith(":")) return column.startsWith(":") ? "center" : "right";
+        return "left";
+    });
+    const renderCells = (cells, tag) => alignments.map((alignment, index) =>
+        `<${tag}${tag === "th" ? ' scope="col"' : ""} class="readme-align-${alignment}">${renderInlineMarkdown(cells[index], project)}</${tag}>`
+    ).join("");
+
+    const rows = [];
+    let next = start + 2;
+    for (; next < lines.length; next++) {
+        if (/^\s*(?:```|~~~|#{1,6}\s|>|[-+*]\s|\d+[.)]\s)/.test(lines[next])) break;
+        const cells = splitReadmeTableRow(lines[next]);
+        if (!cells) break;
+        rows.push(`<tr>${renderCells(cells, "td")}</tr>`);
+    }
+
+    const body = rows.length ? `<tbody>${rows.join("")}</tbody>` : "";
+    return {
+        html: `<div class="readme-table-wrapper" tabindex="0" role="region" aria-label="Tableau du README"><table><thead><tr>${renderCells(headers, "th")}</tr></thead>${body}</table></div>`,
+        next
+    };
+}
+
 // Transforme le README en HTML sans exécuter de script ni de code dangereux.
 function renderSafeMarkdown(markdown, project) {
     const lines = String(markdown || "").replace(/\r\n/g, "\n").split("\n");
@@ -204,8 +267,8 @@ function renderSafeMarkdown(markdown, project) {
         listType = "";
     }
 
-    for (const originalLine of lines) {
-        const line = originalLine;
+    for (let index = 0; index < lines.length; index++) {
+        const line = lines[index];
 
         if (line.startsWith("```")) {
             closeList();
@@ -276,6 +339,14 @@ function renderSafeMarkdown(markdown, project) {
         if (/^(-{3,}|\*{3,})$/.test(line.trim())) {
             closeList();
             html.push("<hr>");
+            continue;
+        }
+
+        const table = renderReadmeTable(lines, index, project);
+        if (table) {
+            closeList();
+            html.push(table.html);
+            index = table.next - 1;
             continue;
         }
 
