@@ -600,7 +600,34 @@ function inferCategory(repo,setting={}) { return primaryProjectCategory(repo, se
 // Choisit le lien final du bouton « Voir plus ». 
 function destination(repo,p){ if(p.destination==='local'&&p.localPage)return p.localPage; if(p.destination==='demo'&&(p.publicUrl||repo.homepage))return p.publicUrl||repo.homepage; if(p.destination==='readme')return p.readmeMarkdown ? localReadmeUrl(p) : (p.private ? localReadmeUrl(p) : `${repo.html_url}#readme`); if(p.destination==='github')return repo.html_url; return p.localPage||p.publicUrl||repo.homepage||(p.readmeMarkdown?localReadmeUrl(p):`${repo.html_url}#readme`); }
 // Choisit l’image de la carte selon le mode sélectionné dans le dashboard.
+function firstReadmeImage(repo, project) {
+  const markdown = String(project.readmeMarkdown || "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, "");
+  const match = /!\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+["'][^"']*["'])?\s*\)|<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["'][^>]*>/i.exec(markdown);
+  if (!match) return "";
+  const source = (match[1] || match[2] || match[3] || "").replace(/&amp;/g, "&").trim();
+  if (/^(https?:\/\/|data:image\/)/i.test(source)) return source;
+  if (source.startsWith("//")) return "https:" + source;
+  if (!source || /^[a-z][a-z\d+.-]*:/i.test(source) || source.startsWith("#")) return "";
+  const assets = project.readmeAssets || {};
+  if (assets[source]) return assets[source];
+  try {
+    const resolved = resolveRepositoryRelativePath(project.readmePath || "", source);
+    if (assets[resolved]) return assets[resolved];
+    if (project.private || repo.private) return "";
+    if (!project.repository && !repo.full_name) return "";
+    const fullName = repo.full_name || (PORTFOLIO_GITHUB_USER + "/" + project.repository);
+    const branch = encodeURIComponent(repo.default_branch || project.defaultBranch || "HEAD");
+    return "https://raw.githubusercontent.com/" + fullName + "/" + branch + "/" + resolved.split("/").map(encodeURIComponent).join("/");
+  } catch { return ""; }
+}
+
 function projectImage(repo, p) {
+  if (p.destination === "readme") {
+    const cover = firstReadmeImage(repo, p);
+    if (cover) return cover;
+  }
   // Le GIF « travaux » sert de secours lorsqu’aucune image n’a été choisie
   // ou lorsqu’un aperçu distant ne peut pas être chargé.
   if (p.imageMode === "work") return PORTFOLIO_WORK_GIF;
