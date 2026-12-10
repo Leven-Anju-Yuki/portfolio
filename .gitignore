@@ -1,0 +1,6 @@
+
+# Dashboard conserve uniquement sur cette machine
+/admin/dashboard.html
+/assets/css/dashboard.css
+/assets/js/dashboard.js
+/assets/js/portfolio-manager.js

@@ -1,18 +1,14 @@
 // Service Worker du portfolio.
 // Le numéro change à chaque correction importante pour supprimer l'ancien cache.
-const CACHE_NAME = "portfolio-v2";
+const CACHE_NAME = "portfolio-v3";
 
 const ASSETS = [
     "./",
     "./index.html",
     "./apropos.html",
-    "./readme.html",
-    "./admin/dashboard.html",
-    "./manifest.json",
+    "./readme.html",    "./manifest.json",
     "./assets/css/style accueil.css",
-    "./assets/css/readme.css",
-    "./assets/css/dashboard.css",
-    "./assets/image/portefeuille.png"
+    "./assets/css/readme.css",    "./assets/image/portefeuille.png"
 ];
 
 self.addEventListener("install", event => {
