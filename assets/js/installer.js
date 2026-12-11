@@ -35,7 +35,7 @@ let deferredPrompt = null;
 // Le bouton peut ne pas être présent sur toutes les pages.
 const installButton = document.getElementById("installButton");
 
-if (installButton) {
+if (installButton && !portfolioLocalHost) {
     // Le bouton reste caché tant que Chrome ne propose pas l'installation.
     installButton.style.display = "none";
 

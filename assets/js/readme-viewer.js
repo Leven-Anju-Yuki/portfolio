@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const content = document.getElementById("readme-content");
 
     const published = await loadPublishedConfig();
-    const draft = loadDraftConfig();
+    const draft = loadDraftConfig(published);
     const config = consolidateMergedProjects(draft || published);
     const project = (config.projects || []).find(item =>
         [item.id, item.repository].some(value => value && String(value).toLowerCase() === projectId.toLowerCase())

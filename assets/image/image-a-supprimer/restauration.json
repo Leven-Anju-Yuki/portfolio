@@ -1,0 +1,16 @@
+[
+  {
+    "project": "projet_reattribution_structures",
+    "original": "assets/image/image-accueil/reatribution_structure.png",
+    "archive": "assets/image/image-a-supprimer/reatribution_structure.png",
+    "imageMode": "asset",
+    "readmeImage": "illustration.png"
+  },
+  {
+    "project": "automatisation_suivi_qualite",
+    "original": "assets/image/image-accueil/suivi_qualite.png",
+    "archive": "assets/image/image-a-supprimer/suivi_qualite.png",
+    "imageMode": "asset",
+    "readmeImage": "illustration.png"
+  }
+]

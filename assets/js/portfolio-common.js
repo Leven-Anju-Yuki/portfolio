@@ -14,7 +14,7 @@ function isLocalPortfolio() {
     || ["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname)
     || location.hostname.endsWith(".localhost");
 }
-const PORTFOLIO_DRAFT_KEY = "portfolio-projects-draft-v22";
+const PORTFOLIO_DRAFT_KEY = "portfolio-projects-draft-v24";
 const PORTFOLIO_TOKEN_KEY = "portfolio-github-token-session";
 const PORTFOLIO_GITHUB_USER = "leven-anju-yuki";
 const PORTFOLIO_WORK_GIF = "https://res.cloudinary.com/dgrszi9wf/image/upload/v1701424796/Dragon/image/traveaux.gif";
@@ -403,7 +403,7 @@ async function fetchRepositoryReadmeFiles(repo, token="") {
   return files;
 }
 
-async function fetchReadmeMarkdown(repo, token="", readmePath="") {
+async function fetchReadmeMarkdown(repo, token="", readmePath="", strict=false) {
   if (!repo || !repo.full_name) return "";
   const headers = {
     Accept: "application/vnd.github.raw+json",
@@ -415,10 +415,16 @@ async function fetchReadmeMarkdown(repo, token="", readmePath="") {
       ? `https://api.github.com/repos/${repo.full_name}/contents/${readmePath.split("/").map(encodeURIComponent).join("/")}`
       : `https://api.github.com/repos/${repo.full_name}/readme`;
     const response = await fetch(endpoint, { headers });
-    if (response.status === 404) return "";
-    if (!response.ok) throw new Error(`GitHub ${response.status} : ${response.statusText}`);
+    if (!response.ok) {
+      const details = await response.json().catch(() => ({}));
+      const hint = response.status === 404 ? "Fichier introuvable ou acces au depot prive refuse."
+        : response.status === 401 ? "Token refuse ou expire."
+        : response.status === 403 ? "Acces refuse ou limite GitHub atteinte." : response.statusText;
+      throw new Error(`${repo.full_name} / ${readmePath || "README"} : GitHub ${response.status} - ${hint} ${details.message || ""}`);
+    }
     return await response.text();
   } catch (error) {
+    if (strict) throw error;
     console.warn(`README non récupéré pour ${repo.full_name}`, error);
     return "";
   }
@@ -452,10 +458,22 @@ function resolveRepositoryRelativePath(readmePath="", assetPath="") {
 
 // Télécharge les petites images relatives d'un README et les stocke sous forme de data URL.
 // Ainsi, une image d'un dépôt privé reste visible sans donner accès au dépôt au visiteur.
+function detectReadmeImageMime(bytes) {
+  const ascii = (start, end) => String.fromCharCode(...bytes.slice(start, end));
+  if (bytes[0] === 137 && ascii(1, 4) === "PNG") return "image/png";
+  if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return "image/jpeg";
+  if (/^GIF8[79]a$/.test(ascii(0, 6))) return "image/gif";
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
+  if (ascii(4, 8) === "ftyp" && /avif|avis/.test(ascii(8, 32))) return "image/avif";
+  const text = new TextDecoder().decode(bytes.slice(0, 4096));
+  if (/^\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg[\s>]/i.test(text)) return "image/svg+xml";
+  return "";
+}
+
 async function snapshotReadmeImages(repo, token="", readmePath="", markdown="") {
   const assets = {};
   const imagePaths = extractReadmeImagePaths(markdown);
-  const maxBytesPerImage = 2 * 1024 * 1024;
+  const maxBytesPerImage = 12 * 1024 * 1024;
   const maxImages = 10;
 
   for (const originalPath of imagePaths.slice(0, maxImages)) {
@@ -471,9 +489,13 @@ async function snapshotReadmeImages(repo, token="", readmePath="", markdown="") 
     try {
       const endpoint = `https://api.github.com/repos/${repo.full_name}/contents/${repositoryPath.split("/").map(encodeURIComponent).join("/")}`;
       const response = await fetch(endpoint, { headers });
-      if (!response.ok) continue;
-      const blob = await response.blob();
-      if (!blob.type.startsWith("image/") || blob.size > maxBytesPerImage) continue;
+      if (!response.ok) throw new Error(`GitHub ${response.status} : ${repositoryPath}`);
+      const rawBlob = await response.blob();
+      if (rawBlob.size > maxBytesPerImage) throw new Error("Image trop volumineuse (maximum 12 Mo) : " + repositoryPath);
+      const bytes = new Uint8Array(await rawBlob.arrayBuffer());
+      const mime = detectReadmeImageMime(bytes);
+      if (!mime) throw new Error("Format image non reconnu : " + repositoryPath);
+      const blob = new Blob([bytes], { type: mime });
       const dataUrl = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
@@ -483,7 +505,7 @@ async function snapshotReadmeImages(repo, token="", readmePath="", markdown="") 
       assets[originalPath] = dataUrl;
       assets[repositoryPath] = dataUrl;
     } catch (error) {
-      console.warn(`Image README non copiée : ${repositoryPath}`, error);
+      throw new Error(`Image README non copiee pour ${repo.full_name} : ${repositoryPath}. ${error.message}`);
     }
   }
   return assets;
@@ -496,7 +518,7 @@ function localReadmeUrl(project) {
 // Lit projects-config.json publié à la racine du portfolio.
 async function loadPublishedConfig(){ try { const r=await fetch(`${PORTFOLIO_CONFIG_URL}?v=${Date.now()}`); if(!r.ok) throw 0; return await r.json(); } catch { return {githubUser:PORTFOLIO_GITHUB_USER,projects:[]}; } }
 // Lit le brouillon enregistré dans le navigateur par le dashboard.
-function loadDraftConfig(){ if (!isLocalPortfolio()) return null; try{return JSON.parse(localStorage.getItem(PORTFOLIO_DRAFT_KEY));}catch{return null;} }
+function loadDraftConfig(published){ if (!isLocalPortfolio()) return null; try { const draft = JSON.parse(localStorage.getItem(PORTFOLIO_DRAFT_KEY)); if (published && Date.parse(published.generatedAt || 0) > Date.parse(draft?.generatedAt || 0)) return null; return draft; } catch { return null; } }
 // Enregistre le brouillon du dashboard dans le navigateur.
 function saveDraftConfig(c){localStorage.setItem(PORTFOLIO_DRAFT_KEY,JSON.stringify(c));}
 // Protège un texte avant de l’insérer dans du HTML.
@@ -668,7 +690,7 @@ function firstReadmeImage(repo, project) {
 }
 
 function projectImage(repo, p) {
-  if (p.destination === "readme") {
+  if (p.imageMode === "readme") {
     const cover = firstReadmeImage(repo, p);
     if (cover) return cover;
   }
@@ -681,11 +703,11 @@ function projectImage(repo, p) {
     const url = p.publicUrl || repo.homepage;
     if (url) return `https://api.microlink.io/?url=${encodeURIComponent(url)}&screenshot=true&meta=false&embed=screenshot.url`;
   }
-  if (p.imageMode === "github" && repo.full_name) {
+  if (p.imageMode === "github" && repo.full_name && !p.private && !repo.private) {
     return `https://opengraph.githubassets.com/1/${repo.full_name}`;
   }
   if (p.image) return p.image;
-  if (repo.full_name) return `https://opengraph.githubassets.com/1/${repo.full_name}`;
+  if (repo.full_name && !p.private && !repo.private) return `https://opengraph.githubassets.com/1/${repo.full_name}`;
   return PORTFOLIO_WORK_GIF;
 }
 // Crée le fichier projects-config.json et lance son téléchargement.

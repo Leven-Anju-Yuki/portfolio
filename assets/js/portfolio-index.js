@@ -63,7 +63,7 @@ async function renderPortfolioProjects() {
 
     try {
         const [published, localPageDates] = await Promise.all([loadPublishedConfig(), loadLocalPageDates()]);
-        const draft = loadDraftConfig();
+        const draft = loadDraftConfig(published);
         const config = consolidateMergedProjects(draft || published);
         const token = sessionStorage.getItem(PORTFOLIO_TOKEN_KEY) || "";
 
